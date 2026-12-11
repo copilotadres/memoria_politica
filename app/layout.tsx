@@ -65,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <nav aria-label="Más información" className="site-footer__nav">
             <Link
               href="/fuentes"
+              prefetch={false}
             >
               Fuentes
             </Link>
@@ -82,16 +83,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav aria-label="Herramientas" className="site-footer__nav">
             <Link
               href="/consulta"
+              prefetch={false}
             >
               Consulta
             </Link>
             <Link
               href="/perfiles"
+              prefetch={false}
             >
               Perfiles
             </Link>
             <Link
               href="/asistencia"
+              prefetch={false}
             >
               Asistencia
             </Link>

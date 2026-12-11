@@ -75,7 +75,7 @@ export default function Home() {
             está verificado.
           </p>
           <div className="home-hero__actions">
-            <Link href="/asistencia" className="button button--light">
+            <Link href="/asistencia" prefetch={false} className="button button--light">
               Explorar asistencia legislativa
             </Link>
             <Link href="/metodo" className="hero-text-link">
@@ -90,7 +90,7 @@ export default function Home() {
             Proyecto de información pública. No es un canal oficial ni una
             recomendación electoral.
           </p>
-          <Link href="/fuentes" className="home-hero__note-link">
+          <Link href="/fuentes" prefetch={false} className="home-hero__note-link">
             Conoce las fuentes y sus límites <span aria-hidden="true">↗</span>
           </Link>
         </aside>
@@ -133,7 +133,7 @@ export default function Home() {
               </p>
               <h3>{tool.title}</h3>
               <p className="tool-card__description">{tool.description}</p>
-              <Link href={tool.href} className="tool-card__link">
+              <Link href={tool.href} prefetch={false} className="tool-card__link">
                 {tool.link} <span aria-hidden="true">→</span>
               </Link>
             </article>
@@ -166,7 +166,7 @@ export default function Home() {
           </div>
         </dl>
         <div className="home-proof__links">
-          <Link href="/asistencia" className="button button--light">
+          <Link href="/asistencia" prefetch={false} className="button button--light">
             Consultar asistencias
           </Link>
           <Link href="/asistencia/sesiones" className="hero-text-link">
@@ -175,7 +175,10 @@ export default function Home() {
         </div>
         <p className="home-proof__source">
           Fuente: Cámara de Representantes · Datos.gov.co ·{" "}
-          <Link href={{ pathname: "/fuentes", query: { q: publishedAttendance.sourceId } }}>
+          <Link
+            href={{ pathname: "/fuentes", query: { q: publishedAttendance.sourceId } }}
+            prefetch={false}
+          >
             ficha {publishedAttendance.sourceId}
           </Link>
           {" "}· ficha consultada el{" "}
@@ -193,7 +196,7 @@ export default function Home() {
         </p>
         <nav aria-label="Conocer el proyecto">
           <Link href="/metodo">Metodología</Link>
-          <Link href="/fuentes">Directorio de fuentes</Link>
+          <Link href="/fuentes" prefetch={false}>Directorio de fuentes</Link>
           <Link href="/estado">Estado del proyecto</Link>
         </nav>
       </section>

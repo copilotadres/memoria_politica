@@ -247,10 +247,20 @@ test("the shared footer provides consistent public navigation", async () => {
 
 test("the persistent public navigation links to all primary tools", async () => {
   const layout = await readFile("app/layout.tsx", "utf8");
+  const home = await readFile("app/page.tsx", "utf8");
 
   assert.match(layout, /aria-label="Navegación principal"/);
   for (const route of ["/consulta", "/perfiles", "/asistencia", "/fuentes"]) {
     assert.ok(layout.includes(`href="${route}"`), `Falta enlace principal a ${route}`);
+  }
+
+  for (const source of [layout, home]) {
+    const searchLinks = source.matchAll(
+      /<Link\s+href=(?:"\/(?:consulta|perfiles|asistencia|fuentes)"|\{tool\.href\}|\{\{ pathname: "\/fuentes"[^\n]*\}\})\s+([^>]*)>/g,
+    );
+    for (const [link, attributes] of searchLinks) {
+      assert.match(attributes, /\bprefetch=\{false\}/, link);
+    }
   }
 });
 
