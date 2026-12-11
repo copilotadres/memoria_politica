@@ -61,6 +61,29 @@ const newestAttendance = [...searchableAttendance].sort((a, b) =>
   b.record.date.localeCompare(a.record.date),
 );
 
+function countStatuses(records: readonly (typeof searchableAttendance)[number][]) {
+  const counts = new Map<string, number>();
+  for (const { record } of records) {
+    counts.set(record.status, (counts.get(record.status) ?? 0) + 1);
+  }
+  return counts;
+}
+
+const allStatusCounts = countStatuses(searchableAttendance);
+const publishedStatusCounts = new Map([
+  [searchableAttendance, allStatusCounts],
+  [newestAttendance, allStatusCounts],
+]);
+for (const records of attendanceByDate.values()) {
+  publishedStatusCounts.set(records, countStatuses(records));
+}
+
+export function attendanceStatusCounts(
+  records: typeof searchableAttendance,
+): ReadonlyMap<string, number> {
+  return publishedStatusCounts.get(records) ?? countStatuses(records);
+}
+
 export function searchAttendance(params: AttendanceSearchParams) {
   const rawQuery = getSingleValue(params.q).trim();
   const query = rawQuery.slice(0, 120);
@@ -111,9 +134,10 @@ export function searchAttendance(params: AttendanceSearchParams) {
   const candidates = date
     ? attendanceByDate.get(date) ?? []
     : sort === "reciente" ? newestAttendance : searchableAttendance;
+  const hasAdditionalFilters = status || from || to || department || party || terms.length > 0;
   const records = filterError
     ? []
-    : candidates.filter(({ record, searchable }) =>
+    : !hasAdditionalFilters ? candidates : candidates.filter(({ record, searchable }) =>
         (!status || record.status === status) &&
         (!from || record.date >= from) &&
         (!to || record.date <= to) &&

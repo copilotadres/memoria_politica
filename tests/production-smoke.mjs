@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import { slugifyRepresentative } from "../app/asistencia/attendance-utils.mjs";
+import { attendanceStatusLabels, slugifyRepresentative } from "../app/asistencia/attendance-utils.mjs";
 import { formatAttendanceCsv } from "../app/asistencia/attendance-csv.mjs";
 import { publishedAttendance } from "../data/published-attendance.mjs";
 import { publishedProfiles } from "../data/published-profiles.mjs";
@@ -52,6 +52,20 @@ try {
   const attendanceDirectoryHtml = await attendanceDirectory.text();
   assert.ok(attendanceDirectoryHtml.includes('href="/perfiles"'));
   assert.ok(attendanceDirectoryHtml.includes('href="/fuentes?q=48i3-vuny"'));
+
+  function checkAttendanceStatusCounts(html, records) {
+    const summary = html.match(/<section aria-labelledby="attendance-status-counts"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(summary);
+    const counts = [...summary.matchAll(/<dd[^>]*>(\d+)<\/dd>/g)].map((match) => Number(match[1]));
+    assert.deepEqual(counts, Object.keys(attendanceStatusLabels).map(
+      (status) => records.filter((record) => record.status === status).length,
+    ));
+  }
+
+  checkAttendanceStatusCounts(attendanceDirectoryHtml, publishedAttendance.records);
+  const newestAttendance = await request("/asistencia?sort=reciente");
+  assert.equal(newestAttendance.status, 200);
+  checkAttendanceStatusCounts(await newestAttendance.text(), publishedAttendance.records);
 
   const sourceMatch = await request("/fuentes?q=48i3-vuny");
   assert.equal(sourceMatch.status, 200);
@@ -275,6 +289,7 @@ try {
       const first = await request(`/asistencia?date=${date}&sort=reciente`);
       assert.equal(first.status, 200);
       const firstHtml = (await first.text()).replace(/<!--.*?-->/g, "");
+      checkAttendanceStatusCounts(firstHtml, records.filter((record) => record.date === date));
       assert.match(firstHtml, /<span aria-current="page">Página 1 de \d+<\/span>/);
       assert.ok(firstHtml.includes(`href="/asistencia?date=${date}&amp;sort=reciente&amp;page=${sessionPages}"`));
       const last = await request(`/asistencia?date=${date}&sort=reciente&page=${sessionPages}`);
@@ -316,6 +331,7 @@ try {
     const listed = await request(`/asistencia?${range}`);
     assert.equal(listed.status, 200);
     const listedHtml = await listed.text();
+    checkAttendanceStatusCounts(listedHtml, filteredRows);
     assert.ok(listedHtml.includes(`href="/asistencia/descarga/filtrada?${range.toString().replaceAll("&", "&amp;")}"`));
     await checkCsv(`/asistencia/descarga/filtrada?${range}`, `asistencia-${sourceId}-filtrada.csv`, filteredRows);
     await checkCsv(

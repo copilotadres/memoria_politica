@@ -6,6 +6,7 @@ import { publishedAttendance } from "@/data/published-attendance.mjs";
 import { attendanceStatusLabels, formatAttendanceDate, getAttendanceStatusLabel, isAttendanceDate, slugifyRepresentative } from "./attendance-utils.mjs";
 import {
   type AttendanceSearchParams,
+  attendanceStatusCounts,
   dateOptions,
   departments,
   departmentOptions,
@@ -147,12 +148,7 @@ async function AttendanceDirectory({
 
   const firstPageQuery = resultsQuery(1);
   const returnQuery = page === 1 ? firstPageQuery : resultsQuery(page);
-  const statusCounts = new Map<string, number>();
-  if (!status) {
-    for (const { record } of records) {
-      statusCounts.set(record.status, (statusCounts.get(record.status) ?? 0) + 1);
-    }
-  }
+  const statusCounts = status ? undefined : attendanceStatusCounts(records);
 
   return (
     <>
@@ -342,7 +338,7 @@ async function AttendanceDirectory({
               Descargar resultados filtrados (CSV)
             </a>
           )}
-          {statusCounts.size > 0 && (
+          {statusCounts && statusCounts.size > 0 && (
             <section aria-labelledby="attendance-status-counts" className="mt-4 max-w-3xl rounded-xl border border-slate-200 bg-white p-4">
               <h2 id="attendance-status-counts" className="text-sm font-semibold text-slate-950">
                 Resultados por estado
