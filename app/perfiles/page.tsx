@@ -290,8 +290,18 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
           aria-label="Paginación de perfiles"
           className="mt-8 flex flex-wrap gap-6"
         >
+          {!pageOutOfRange && page > 2 && (
+            <Link
+              prefetch={false}
+              className="font-semibold text-blue-700 underline underline-offset-4"
+              href={buildProfilesHref(query, 1)}
+            >
+              Primera página
+            </Link>
+          )}
           {page > 1 && (
             <Link
+              prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
               href={buildProfilesHref(
                 query,
@@ -306,12 +316,22 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
               Página {page} de {totalPages}
             </span>
           )}
-          {!pageOutOfRange && offset + PAGE_SIZE < total && (
+          {!pageOutOfRange && page < lastAvailablePage && (
             <Link
+              prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
               href={buildProfilesHref(query, page + 1)}
             >
               Página siguiente
+            </Link>
+          )}
+          {!pageOutOfRange && page < lastAvailablePage - 1 && (
+            <Link
+              prefetch={false}
+              className="font-semibold text-blue-700 underline underline-offset-4"
+              href={buildProfilesHref(query, lastAvailablePage)}
+            >
+              Última página
             </Link>
           )}
         </nav>

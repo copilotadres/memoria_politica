@@ -143,11 +143,25 @@ try {
   assert.match(profilesHtml, /CC BY-SA 4\.0/);
   const normalizedProfilesHtml = profilesHtml.replace(/<!--.*?-->/g, "");
   assert.match(normalizedProfilesHtml, /<span aria-current="page">\s*Página 1 de 10\s*<\/span>/);
+  assert.match(normalizedProfilesHtml, /href="\/perfiles\?page=10">\s*Última página\s*<\/a>/);
 
   const secondProfilePage = await request("/perfiles?page=2");
   assert.equal(secondProfilePage.status, 200);
   const secondProfilePageHtml = (await secondProfilePage.text()).replace(/<!--.*?-->/g, "");
   assert.match(secondProfilePageHtml, /<span aria-current="page">\s*Página 2 de 10\s*<\/span>/);
+  assert.doesNotMatch(secondProfilePageHtml, /Primera página\s*<\/a>/);
+
+  const filteredProfiles = await request("/perfiles?q=pacto");
+  assert.equal(filteredProfiles.status, 200);
+  const filteredProfilesHtml = (await filteredProfiles.text()).replace(/<!--.*?-->/g, "");
+  assert.match(filteredProfilesHtml, /href="\/perfiles\?q=pacto&amp;page=3">\s*Última página\s*<\/a>/);
+
+  const lastFilteredProfiles = await request("/perfiles?q=pacto&page=3");
+  assert.equal(lastFilteredProfiles.status, 200);
+  const lastFilteredProfilesHtml = (await lastFilteredProfiles.text()).replace(/<!--.*?-->/g, "");
+  assert.match(lastFilteredProfilesHtml, /<span aria-current="page">\s*Página 3 de 3\s*<\/span>/);
+  assert.match(lastFilteredProfilesHtml, /href="\/perfiles\?q=pacto">\s*Primera página\s*<\/a>/);
+  assert.doesNotMatch(lastFilteredProfilesHtml, /(?:Página siguiente|Última página)\s*<\/a>/);
 
   const profileSearch = new URLSearchParams({ q: "aida marina quilcue vivas" });
   const singleProfileMatch = await request(`/perfiles?${profileSearch}`);

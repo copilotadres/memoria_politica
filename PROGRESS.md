@@ -6,6 +6,8 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- `/perfiles` ofrece saltos a la primera y última página cuando el destino queda a más de un paso. Los enlaces conservan las palabras clave, respetan el límite de paginación y se abren sin precarga automática. La comprobación HTTP verifica los saltos con y sin búsqueda, la página activa y la ausencia de enlaces redundantes en los límites. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
 - `/asistencia` vincula los mensajes de validación con los controles afectados y abre el intervalo cuando uno de sus campos necesita corrección. Los errores de paginación se anuncian sin marcar campos del formulario. La prueba HTTP cubre búsquedas largas, errores de estado, fechas repetidas o invertidas, paginación inválida y el formato JSON de error de la descarga filtrada. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - La portada y el pie de página desactivan la precarga de `/consulta`, `/perfiles`, `/asistencia` y `/fuentes`, incluida la búsqueda de la ficha de asistencia. Así, los enlaces repetidos en estas secciones siguen la misma configuración que la cabecera. La prueba HTTP confirma los destinos en las tres secciones. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
