@@ -150,6 +150,12 @@ async function AttendanceDirectory({
   const returnQuery = page === 1 ? firstPageQuery : resultsQuery(page);
   const statusCounts = status ? undefined : attendanceStatusCounts(records);
 
+  function errorAttributes(field: keyof AttendanceSearchParams) {
+    return filterError?.fields.includes(field)
+      ? { "aria-invalid": true, "aria-describedby": "attendance-filter-error" }
+      : undefined;
+  }
+
   return (
     <>
       <form
@@ -167,6 +173,7 @@ async function AttendanceDirectory({
           <input
             id="attendance-query"
             name="q"
+            {...errorAttributes("q")}
             type="search"
             maxLength={120}
             defaultValue={query}
@@ -180,6 +187,7 @@ async function AttendanceDirectory({
           <select
             id="attendance-date"
             name="date"
+            {...errorAttributes("date")}
             defaultValue={validDate ? date : ""}
             className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
           >
@@ -199,6 +207,7 @@ async function AttendanceDirectory({
           <select
             id="attendance-status"
             name="status"
+            {...errorAttributes("status")}
             defaultValue={status}
             className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
           >
@@ -217,6 +226,7 @@ async function AttendanceDirectory({
           <select
             id="attendance-department"
             name="department"
+            {...errorAttributes("department")}
             defaultValue={departments.has(department) ? department : ""}
             className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
           >
@@ -233,6 +243,7 @@ async function AttendanceDirectory({
           <select
             id="attendance-party"
             name="party"
+            {...errorAttributes("party")}
             defaultValue={parties.has(party) ? party : ""}
             className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
           >
@@ -249,6 +260,7 @@ async function AttendanceDirectory({
           <select
             id="attendance-sort"
             name="sort"
+            {...errorAttributes("sort")}
             defaultValue={sort === "reciente" ? sort : ""}
             className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
           >
@@ -256,7 +268,10 @@ async function AttendanceDirectory({
             <option value="reciente">Sesiones más recientes primero</option>
           </select>
         </div>
-        <details open={Boolean(from || to)} className="rounded-lg border border-slate-200 p-3 sm:col-span-2">
+        <details
+          open={Boolean(from || to || errorAttributes("from") || errorAttributes("to"))}
+          className="rounded-lg border border-slate-200 p-3 sm:col-span-2"
+        >
           <summary className="cursor-pointer font-semibold text-slate-950">Intervalo de fechas</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label className="min-w-0 text-sm font-semibold text-slate-950">
@@ -264,6 +279,7 @@ async function AttendanceDirectory({
               <input
                 type="date"
                 name="from"
+                {...errorAttributes("from")}
                 defaultValue={isAttendanceDate(from) ? from : ""}
                 className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2"
               />
@@ -273,6 +289,7 @@ async function AttendanceDirectory({
               <input
                 type="date"
                 name="to"
+                {...errorAttributes("to")}
                 defaultValue={isAttendanceDate(to) ? to : ""}
                 className="mt-2 block w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2"
               />
@@ -295,8 +312,8 @@ async function AttendanceDirectory({
       </form>
 
       {filterError ? (
-        <p role="alert" className="mt-6 max-w-3xl rounded-lg border border-red-200 bg-red-50 p-4 text-red-950">
-          {filterError}
+        <p id="attendance-filter-error" role="alert" className="mt-6 max-w-3xl rounded-lg border border-red-200 bg-red-50 p-4 text-red-950">
+          {filterError.message}
         </p>
       ) : (
         <>

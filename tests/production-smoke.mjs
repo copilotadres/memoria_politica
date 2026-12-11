@@ -100,6 +100,30 @@ try {
   const invalidAttendanceSearchHtml = await invalidAttendanceSearch.text();
   assert.match(invalidAttendanceSearchHtml, /La búsqueda admite hasta 120 caracteres/);
   assert.doesNotMatch(invalidAttendanceSearchHtml, /Abrir detalle/);
+  assertAttendanceErrors(invalidAttendanceSearchHtml, ["q"]);
+
+  function assertAttendanceErrors(html, invalidFields) {
+    assert.match(html, /<p[^>]*id="attendance-filter-error"[^>]*role="alert"/);
+    for (const field of ["q", "date", "status", "department", "party", "sort", "from", "to"]) {
+      const control = html.match(new RegExp(`<(?:input|select)[^>]*name="${field}"[^>]*>`))?.[0];
+      assert.ok(control, field);
+      assert.equal(control.includes('aria-invalid="true"'), invalidFields.includes(field), field);
+      assert.equal(control.includes('aria-describedby="attendance-filter-error"'), invalidFields.includes(field), field);
+    }
+  }
+
+  for (const [parameters, invalidFields] of [
+    ["from=2026-01-01&from=2026-02-01", ["from"]],
+    ["from=2026-12-01&to=2026-01-01", ["from", "to"]],
+    ["status=inexistente", ["status"]],
+    ["page=0", []],
+  ]) {
+    const response = await request(`/asistencia?${parameters}`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assertAttendanceErrors(html, invalidFields);
+    if (invalidFields.includes("from")) assert.match(html, /<details open=""/);
+  }
 
   const noMatchAttendancePage = await request(
     "/asistencia?q=zzzzzzzzzzzzzzzzzzzzzzzzzzzz&page=2",
@@ -358,7 +382,7 @@ try {
 
   const invalid = await request("/asistencia/descarga/filtrada?status=asistio&status=excusa");
   assert.equal(invalid.status, 400);
-  await invalid.body?.cancel();
+  assert.deepEqual(await invalid.json(), { error: "Usa un solo valor para cada filtro." });
 
   const missingDetail = await request("/asistencia/registro-inexistente/2026-07-20");
   const missingDetailHtml = await missingDetail.text();

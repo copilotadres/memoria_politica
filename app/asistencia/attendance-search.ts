@@ -13,6 +13,9 @@ export type AttendanceSearchParams = {
   sort?: string | string[];
 };
 
+type AttendanceFilter = keyof AttendanceSearchParams;
+type AttendanceFilterError = { message: string; fields: AttendanceFilter[] };
+
 function getSingleValue(value: string | string[] | undefined) {
   return typeof value === "string" ? value : "";
 }
@@ -96,36 +99,38 @@ export function searchAttendance(params: AttendanceSearchParams) {
   const sort = getSingleValue(params.sort);
   const pageValue = getSingleValue(params.page);
   const requestedPage = pageValue === "" ? 1 : Number(pageValue);
-  const repeatedParameter = [
-    params.q, params.status, params.date, params.from, params.to,
-    params.department, params.party, params.page, params.sort,
-  ].some(Array.isArray);
+  const filterNames = ["q", "status", "date", "from", "to", "department", "party", "page", "sort"] as const;
+  const repeatedFilters = filterNames.filter((name) => Array.isArray(params[name]));
+  const invalidRangeDates = (["from", "to"] as const).filter((name) => {
+    const value = name === "from" ? from : to;
+    return value !== "" && !isAttendanceDate(value);
+  });
 
   const validDate = date !== "" && isAttendanceDate(date);
-  let filterError: string | undefined;
-  if (repeatedParameter) {
-    filterError = "Usa un solo valor para cada filtro.";
+  let filterError: AttendanceFilterError | undefined;
+  if (repeatedFilters.length > 0) {
+    filterError = { message: "Usa un solo valor para cada filtro.", fields: repeatedFilters };
   } else if (rawQuery.length > 120) {
-    filterError = "La búsqueda admite hasta 120 caracteres.";
+    filterError = { message: "La búsqueda admite hasta 120 caracteres.", fields: ["q"] };
   } else if (status && !validStatuses.includes(status)) {
-    filterError = "El estado seleccionado no está disponible.";
+    filterError = { message: "El estado seleccionado no está disponible.", fields: ["status"] };
   } else if (department && !departments.has(department)) {
-    filterError = "El departamento o circunscripción seleccionado no está disponible.";
+    filterError = { message: "El departamento o circunscripción seleccionado no está disponible.", fields: ["department"] };
   } else if (party && !parties.has(party)) {
-    filterError = "El partido seleccionado no está disponible.";
+    filterError = { message: "El partido seleccionado no está disponible.", fields: ["party"] };
   } else if (sort && sort !== "reciente") {
-    filterError = "El orden seleccionado no está disponible.";
+    filterError = { message: "El orden seleccionado no está disponible.", fields: ["sort"] };
   } else if (date && !validDate) {
-    filterError = "Ingresa una fecha válida en el formato AAAA-MM-DD.";
-  } else if ((from && !isAttendanceDate(from)) || (to && !isAttendanceDate(to))) {
-    filterError = "Ingresa fechas válidas para el intervalo.";
+    filterError = { message: "Ingresa una fecha válida en el formato AAAA-MM-DD.", fields: ["date"] };
+  } else if (invalidRangeDates.length > 0) {
+    filterError = { message: "Ingresa fechas válidas para el intervalo.", fields: invalidRangeDates };
   } else if (from && to && from > to) {
-    filterError = "La fecha inicial no puede ser posterior a la fecha final.";
+    filterError = { message: "La fecha inicial no puede ser posterior a la fecha final.", fields: ["from", "to"] };
   } else if (
     !Number.isSafeInteger(requestedPage) ||
     (pageValue !== "" && !/^[1-9]\d*$/.test(pageValue))
   ) {
-    filterError = "Ingresa un número de página válido.";
+    filterError = { message: "Ingresa un número de página válido.", fields: ["page"] };
   }
 
   const normalizedQuery = normalize(query);

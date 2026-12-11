@@ -14,7 +14,7 @@ export function GET(request: Request) {
   delete params.page;
   const { records, filterError } = searchAttendance(params);
   if (filterError) {
-    return Response.json({ error: filterError }, { status: 400 });
+    return Response.json({ error: filterError.message }, { status: 400 });
   }
 
   return attendanceCsvResponse(records.map(({ record }) => record), "filtrada");
