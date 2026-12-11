@@ -162,6 +162,28 @@ try {
   assert.ok(invalidQueryFiltersHtml.includes('href="/consulta">Limpiar todos los filtros</a>'));
   assert.doesNotMatch(invalidQueryFiltersHtml, /Sin filtros activos\./);
 
+  for (const [parameters, errorMessage, invalidFields] of [
+    ["q=uno&q=dos", "Usa un solo valor", ["record-query"]],
+    ["type=no-publicado", "El tipo seleccionado no está disponible", ["record-type"]],
+    ["type=uno&type=dos", "Usa un solo valor", ["record-type"]],
+    ["fromDate=2026-02-30", "Introduce fechas válidas", ["record-from-date"]],
+    ["fromDate=2026-12-31&throughDate=2026-01-01", "La fecha inicial no puede ser posterior", ["record-from-date", "record-through-date"]],
+    ["page=0", "La página debe ser un entero", []],
+    ["page=1&page=2", "Usa un solo valor", []],
+  ]) {
+    const response = parameters === "q=uno&q=dos" ? undefined : await request(`/consulta?${parameters}`);
+    if (response) assert.equal(response.status, 200);
+    const html = response ? await response.text() : invalidQueryFiltersHtml;
+    assert.match(html, /<p[^>]*id="record-filter-error"[^>]*role="alert"/);
+    assert.ok(html.includes(errorMessage), parameters);
+    for (const field of ["record-query", "record-type", "record-from-date", "record-through-date"]) {
+      const control = html.match(new RegExp(`<(?:input|select)[^>]*id="${field}"[^>]*>`))?.[0];
+      assert.ok(control, field);
+      assert.equal(control.includes('aria-describedby="record-filter-error"'), invalidFields.includes(field), parameters);
+      assert.equal(control.includes('aria-invalid="true"'), invalidFields.includes(field), parameters);
+    }
+  }
+
   const robots = await request("/robots.txt");
   assert.equal(robots.status, 200);
   const robotsText = await robots.text();

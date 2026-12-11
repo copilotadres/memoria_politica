@@ -151,8 +151,6 @@ test("the public status page explains deployment and pending MVP work", async ()
     records,
     /queryPoliticalRecords\(\s*publishedData\.records,\s*publishedData\.manifests/,
   );
-  assert.match(records, /Array\.isArray\(params\.page\)/);
-  assert.match(records, /Array\.isArray\(params\.type\)/);
   assert.match(records, /name="type"/);
   assert.match(records, /publishedRecordTypes/);
   assert.match(records, /tipo seleccionado no está disponible en los registros aprobados/i);
