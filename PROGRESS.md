@@ -6,6 +6,8 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- `/perfiles` normaliza el texto de los perfiles al cargar el módulo y solo recorre el índice cuando recibe una búsqueda válida con términos. El campo de búsqueda identifica los errores de longitud o repetición con `aria-invalid` y enlaza su mensaje con `aria-describedby`. La comprobación HTTP cubre búsquedas sin tildes, términos en distinto orden y errores de URL, incluido el caso en que el error corresponde solo a la página. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la comprobación HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
 - El directorio de fuentes valida búsquedas repetidas o de más de 120 caracteres antes de consultar el catálogo. Vincula el mensaje de error al campo y ofrece limpiar la búsqueda. La prueba HTTP cubre ambos errores y una búsqueda válida por identificador. Pasaron 110 pruebas, lint, TypeScript y el build de producción.
 
 - La cabecera del rediseño (#110) conserva el acceso a Fuentes también en pantallas estrechas. Sus cuatro enlaces tienen un área táctil de al menos 44 px con el tamaño de fuente predeterminado, indican el foco del teclado y evitan la precarga automática de las consultas. La comprobación HTTP verifica los cuatro destinos dentro de la navegación principal. Pasaron 110 pruebas, lint, TypeScript y el build de producción. Chromium verificó los cuatro enlaces y la navegación por teclado a 320, 390 y 1440 px.

@@ -104,7 +104,7 @@ try {
   const secondProfilePageHtml = (await secondProfilePage.text()).replace(/<!--.*?-->/g, "");
   assert.match(secondProfilePageHtml, /<span aria-current="page">\s*Página 2 de 10\s*<\/span>/);
 
-  const profileSearch = new URLSearchParams({ q: "Aída Marina Quilcué Vivas" });
+  const profileSearch = new URLSearchParams({ q: "aida marina quilcue vivas" });
   const singleProfileMatch = await request(`/perfiles?${profileSearch}`);
   assert.equal(singleProfileMatch.status, 200);
   assert.match(await singleProfileMatch.text(), /1 perfil público\./);
@@ -117,11 +117,20 @@ try {
   assert.equal(keywordProfileMatch.status, 200);
   assert.ok((await keywordProfileMatch.text()).includes(sampleProfile.name));
 
-  for (const invalidPath of ["/perfiles?q=uno&q=dos", "/perfiles?page=1&page=2"]) {
+  for (const [invalidPath, errorMessage, invalidSearchField] of [
+    ["/perfiles?q=uno&q=dos", /Usa un solo valor para cada filtro\./, true],
+    ["/perfiles?page=1&page=2", /Usa un solo valor para cada filtro\./, false],
+    [`/perfiles?q=${"a".repeat(121)}`, /La búsqueda admite hasta 120 caracteres\./, true],
+  ]) {
     const invalidProfiles = await request(invalidPath);
     assert.equal(invalidProfiles.status, 200, invalidPath);
     const invalidProfilesHtml = await invalidProfiles.text();
-    assert.match(invalidProfilesHtml, /Usa un solo valor para cada filtro\./);
+    assert.match(invalidProfilesHtml, errorMessage);
+    assert.match(invalidProfilesHtml, /<p[^>]*id="profile-filter-error"[^>]*role="alert"/);
+    const searchField = invalidProfilesHtml.match(/<input[^>]*id="profile-query"[^>]*>/)?.[0];
+    assert.ok(searchField);
+    assert.equal(searchField.includes('aria-invalid="true"'), invalidSearchField);
+    assert.equal(searchField.includes('aria-describedby="profile-filter-error"'), invalidSearchField);
     assert.match(invalidProfilesHtml, /Limpiar filtros/);
     assert.doesNotMatch(invalidProfilesHtml, /Aída Marina Quilcué Vivas/);
   }

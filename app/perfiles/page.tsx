@@ -26,6 +26,22 @@ function normalizeSearchText(value: string) {
     .toLocaleLowerCase("es");
 }
 
+const searchableProfiles = publishedProfiles.records.map((profile) => ({
+  profile,
+  searchText: normalizeSearchText(
+    `${profile.name} ${profile.party} ${profile.constituency}`,
+  ),
+}));
+
+function findMatchingProfiles(query: string) {
+  const searchTerms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (searchTerms.length === 0) return publishedProfiles.records;
+
+  return searchableProfiles
+    .filter(({ searchText }) => searchTerms.every((term) => searchText.includes(term)))
+    .map(({ profile }) => profile);
+}
+
 function buildProfilesHref(query: string, page: number) {
   const search = new URLSearchParams();
   if (query) search.set("q", query);
@@ -156,6 +172,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
       Number(rawPage) > MAX_PAGE);
   const page = rawPage === "" || invalidPage ? 1 : Number(rawPage);
   const repeatedParameter = Array.isArray(params.q) || Array.isArray(params.page);
+  const invalidQuery = Array.isArray(params.q) || rawQuery.length > 120;
   const filterError = repeatedParameter
     ? "Usa un solo valor para cada filtro."
     : rawQuery.length > 120
@@ -164,13 +181,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
         ? `La página debe ser un entero entre 1 y ${MAX_PAGE}.`
         : undefined;
 
-  const searchTerms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-  const matchingProfiles = publishedProfiles.records.filter((profile) => {
-    const searchableProfile = normalizeSearchText(
-      `${profile.name} ${profile.party} ${profile.constituency}`,
-    );
-    return searchTerms.every((term) => searchableProfile.includes(term));
-  });
+  const matchingProfiles = filterError ? [] : findMatchingProfiles(query);
   const total = matchingProfiles.length;
   const offset = (page - 1) * PAGE_SIZE;
   const items = matchingProfiles.slice(offset, offset + PAGE_SIZE);
@@ -199,6 +210,8 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
           maxLength={120}
           autoComplete="off"
           defaultValue={query}
+          aria-invalid={invalidQuery || undefined}
+          aria-describedby={invalidQuery ? "profile-filter-error" : undefined}
           className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
         />
         <button
@@ -219,6 +232,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
 
       {filterError && (
         <p
+          id="profile-filter-error"
           role="alert"
           className="mt-6 max-w-3xl rounded-lg border border-red-200 bg-red-50 p-4 text-red-950"
         >
