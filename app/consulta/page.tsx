@@ -153,38 +153,41 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
       Number(rawPage) < 1 ||
       Number(rawPage) > MAX_PAGE);
   const page = rawPage === "" || invalidPage ? 1 : Number(rawPage);
-  const repeatedParameter =
-    Array.isArray(params.q) ||
-    Array.isArray(params.type) ||
-    Array.isArray(params.fromDate) ||
-    Array.isArray(params.throughDate) ||
-    Array.isArray(params.page);
-  const invalidDate =
-    (fromDate !== "" && !isValidDate(fromDate)) ||
-    (throughDate !== "" && !isValidDate(throughDate));
+  const filterNames = ["q", "type", "fromDate", "throughDate", "page"] as const;
+  const repeatedFilters = filterNames.filter((name) => Array.isArray(params[name]));
+  const invalidDates = (["fromDate", "throughDate"] as const).filter((name) => {
+    const date = getSingleValue(params[name]);
+    return date !== "" && !isValidDate(date);
+  });
   const reversedDateRange =
-    !invalidDate && fromDate !== "" && throughDate !== "" && fromDate > throughDate;
+    invalidDates.length === 0 && fromDate !== "" && throughDate !== "" && fromDate > throughDate;
   const unavailableType = type !== "" && !publishedRecordTypes.includes(type);
-  const filterError = repeatedParameter
-    ? "Usa un solo valor para cada filtro."
+  const filterError = repeatedFilters.length > 0
+    ? { message: "Usa un solo valor para cada filtro.", fields: repeatedFilters }
     : rawQuery.length > 120
-      ? "La búsqueda admite hasta 120 caracteres."
+      ? { message: "La búsqueda admite hasta 120 caracteres.", fields: ["q"] }
       : unavailableType
-        ? "El tipo seleccionado no está disponible en los registros aprobados."
-      : invalidDate
-        ? "Introduce fechas válidas en el formato AAAA-MM-DD."
-        : reversedDateRange
-          ? "La fecha inicial no puede ser posterior a la fecha final."
-          : invalidPage
-            ? `La página debe ser un entero entre 1 y ${MAX_PAGE}.`
-          : undefined;
-  const filterSummary = summarizeRecordFilters({
+        ? { message: "El tipo seleccionado no está disponible en los registros aprobados.", fields: ["type"] }
+        : invalidDates.length > 0
+          ? { message: "Introduce fechas válidas en el formato AAAA-MM-DD.", fields: invalidDates }
+          : reversedDateRange
+            ? { message: "La fecha inicial no puede ser posterior a la fecha final.", fields: ["fromDate", "throughDate"] }
+            : invalidPage
+              ? { message: `La página debe ser un entero entre 1 y ${MAX_PAGE}.`, fields: ["page"] }
+              : undefined;
+  const filterSummary = filterError ? undefined : summarizeRecordFilters({
     q: query,
     type,
     fromDate,
     throughDate,
     page,
   });
+
+  function errorAttributes(field: (typeof filterNames)[number]) {
+    return filterError?.fields.includes(field)
+      ? { "aria-invalid": true, "aria-describedby": "record-filter-error" }
+      : undefined;
+  }
 
   return (
     <>
@@ -205,6 +208,7 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
           maxLength={120}
           autoComplete="off"
           defaultValue={query}
+          {...errorAttributes("q")}
           className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
         />
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -216,6 +220,7 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
               id="record-type"
               name="type"
               defaultValue={type}
+              {...errorAttributes("type")}
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
             >
               <option value="">Todos los tipos</option>
@@ -238,6 +243,7 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
               name="fromDate"
               type="date"
               defaultValue={fromDate}
+              {...errorAttributes("fromDate")}
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
             />
           </div>
@@ -250,6 +256,7 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
               name="throughDate"
               type="date"
               defaultValue={throughDate}
+              {...errorAttributes("throughDate")}
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
             />
           </div>
@@ -269,9 +276,9 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
         <p>
           {filterError
             ? "No se pudieron aplicar los filtros."
-            : filterSummary.text}
+            : filterSummary?.text}
         </p>
-        {(filterSummary.hasActiveFilters || filterError) && (
+        {(filterSummary?.hasActiveFilters || filterError) && (
           <Link
             className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4"
             href="/consulta"
@@ -282,8 +289,8 @@ async function PublishedRecordSearch({ searchParams }: { searchParams: SearchPar
       </div>
 
       {filterError ? (
-        <p role="alert" className="mt-6 max-w-3xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-slate-800">
-          {filterError}
+        <p id="record-filter-error" role="alert" className="mt-6 max-w-3xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-slate-800">
+          {filterError.message}
         </p>
       ) : (
         <PublishedResults
