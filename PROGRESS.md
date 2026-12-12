@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de los parámetros del CSV filtrado.** La prueba HTTP confirmó que la página repetida y los parámetros ajenos dejan intactas las coincidencias, y que repetir un filtro admitido devuelve HTTP 400. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Parámetros de la descarga filtrada.** Base `f31ae4a` de `main`, con el PR [#130](https://github.com/copilotadres/memoria_politica/pull/130) integrado. La ruta CSV extrae únicamente los ocho criterios compartidos con el listado de asistencia. Limita a ocho las búsquedas de parámetros, con independencia de cuántos nombres ajenos tenga la URL. `page` se omite porque el archivo incluye todas las coincidencias. Los filtros admitidos repetidos conservan el error HTTP 400.
+
 - **Verificación del CSV completo.** La prueba HTTP siguió el enlace desde el listado, comparó la descarga con los registros publicados y comprobó el mismo destino en la página 2. También pasó la validación de las descargas por sesión y con filtros combinados. Pasaron `npm test` (117/117), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **CSV completo desde el listado de asistencia.** Base `734a891` de `main`, con el PR [#129](https://github.com/copilotadres/memoria_politica/pull/129) integrado. Desde cualquier página del listado sin filtros se puede descargar el CSV completo de la publicación local `48i3-vuny`. El enlace reutiliza el archivo de `/asistencia/descarga`, generado durante el build y servido sin consultas a Neon. Las sesiones completas mantienen su archivo estático y las combinaciones de filtros u orden usan la descarga de resultados.
@@ -245,7 +249,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en asistencia.** Revisar cómo la descarga filtrada procesa los parámetros. Limitar el trabajo a los criterios admitidos y verificar por HTTP que los parámetros ajenos y `page` se ignoran, los filtros repetidos se rechazan y el CSV conserva las coincidencias.
+- **Próximo paso en asistencia.** Evaluar si el índice local por sesión puede acotar los candidatos de una búsqueda por intervalo de fechas. Comparar cuántos registros se revisan para un intervalo corto y comprobar que el listado y el CSV conservan coincidencias y orden en ambos modos de ordenación.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
