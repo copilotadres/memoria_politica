@@ -63,36 +63,49 @@ test("the attendance read sends a single parameterized query", async (t) => {
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("the attendance diagnostic explains the runtime query without executing it", () => {
-  const moduleUrl = new URL("../scripts/explain-attendance-database.mjs", import.meta.url);
-  const runtimeUrl = new URL("../app/db/attendance.mjs", import.meta.url);
-  const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
-    import assert from "node:assert/strict";
-    import { ATTENDANCE_SELECT } from ${JSON.stringify(runtimeUrl.href)};
-    let calls = 0;
-    globalThis.fetch = async (_url, { body, signal }) => {
-      calls++;
-      const { query, params } = JSON.parse(body);
-      assert.equal(query, "EXPLAIN (ANALYZE FALSE, FORMAT JSON) " + ATTENDANCE_SELECT);
-      assert.deepEqual(params.map(Number), [50]);
-      assert.ok(signal instanceof AbortSignal);
-      return Response.json({
-        fields: [{ name: "QUERY PLAN", dataTypeID: 114 }],
-        rows: [[JSON.stringify([{ Plan: { Plans: [
-          { "Index Name": "attendance_records_session_date_representative_idx" },
-        ] } }])]],
-      });
-    };
-    await import(${JSON.stringify(moduleUrl.href)});
-    assert.equal(calls, 1);
-  `], {
-    env: { ...process.env, DATABASE_URL: "postgres://user:example@neon.invalid/database" },
-    encoding: "utf8",
-    timeout: 5000,
+for (const [indexStatus, usable, usesOrderIndex] of [
+  ["missing", null, false],
+  ["unusable", false, false],
+  ["available", true, false],
+  ["available", true, true],
+]) {
+  test(`the attendance diagnostic reports ${indexStatus} with index use ${usesOrderIndex}`, () => {
+    const moduleUrl = new URL("../scripts/explain-attendance-database.mjs", import.meta.url);
+    const runtimeUrl = new URL("../app/db/attendance.mjs", import.meta.url);
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
+      import assert from "node:assert/strict";
+      import { ATTENDANCE_SELECT } from ${JSON.stringify(runtimeUrl.href)};
+      let calls = 0;
+      globalThis.fetch = async (_url, { body, headers, signal }) => {
+        calls++;
+        const { queries: [catalog, { query, params }] } = JSON.parse(body);
+        assert.match(catalog.query, /FROM pg_catalog\\.pg_index/);
+        assert.deepEqual(catalog.params, ["public.attendance_records_session_date_representative_idx"]);
+        assert.equal(query, "EXPLAIN (ANALYZE FALSE, FORMAT JSON) " + ATTENDANCE_SELECT);
+        assert.deepEqual(params.map(Number), [50]);
+        assert.ok(signal instanceof AbortSignal);
+        assert.equal(new Headers(headers).get("Neon-Batch-Read-Only"), "true");
+        return Response.json({ results: [{
+          fields: [{ name: "usable", dataTypeID: 16 }],
+          rows: ${usable === null ? "[]" : JSON.stringify([[usable ? "t" : "f"]])},
+        }, {
+          fields: [{ name: "QUERY PLAN", dataTypeID: 114 }],
+          rows: [[JSON.stringify([{ Plan: { Plans: [${usesOrderIndex
+            ? '{ "Index Name": "attendance_records_session_date_representative_idx" }'
+            : '{ "Node Type": "Seq Scan" }'}] } }])]],
+        }] });
+      };
+      await import(${JSON.stringify(moduleUrl.href)});
+      assert.equal(calls, 1);
+    `], {
+      env: { ...process.env, DATABASE_URL: "postgres://user:example@neon.invalid/database" },
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { status: "ok", limit: 50, orderIndexStatus: indexStatus, usesOrderIndex });
   });
-  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), { status: "ok", limit: 50, usesOrderIndex: true });
-});
+}
 
 test("attendance database access stays request-time and schema creation is additive", async () => {
   const route = await readFile("app/api/asistencia/route.ts", "utf8");

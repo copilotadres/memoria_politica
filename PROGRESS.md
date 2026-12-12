@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del estado del índice.** Neon simulado cubrió índice ausente, inutilizable y disponible, tanto elegido como descartado en el plan. Las pruebas comprobaron una sola solicitud, una transacción de solo lectura y el mismo SELECT parametrizado de la API. Pasaron `npm test` (117/117), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Estado del índice de asistencia (2026-12-12).** Base `cf454e9` de `main`, con el PR [#127](https://github.com/copilotadres/memoria_politica/pull/127) integrado. `npm run db:explain-attendance` distingue si falta el índice de la migración `0002`, si PostgreSQL lo considera inutilizable o si está disponible. También informa si el plan lo elige. La comprobación del catálogo y `EXPLAIN` viajan en una sola solicitud de solo lectura. En la conexión local, con límite 50, devolvió `orderIndexStatus: missing` y `usesOrderIndex: false`. No se aplicó la migración.
+
 - **Verificación del diagnóstico.** Pasaron `npm test` (114/114), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`. Con Neon simulado, dos GET locales recibieron HTTP 200 con la cabecera de caché prevista y los límites repetidos devolvieron HTTP 400 sin esa cabecera.
 
 - **Diagnóstico de la API de asistencia (2026-12-12).** Base `8dce632` de `main`, con el PR [#126](https://github.com/copilotadres/memoria_politica/pull/126) integrado. `npm run db:explain-attendance` comparte el SELECT parametrizado de la API y hace un único `EXPLAIN (ANALYZE FALSE)` con límite 50. En la base configurada localmente devolvió `usesOrderIndex: false`. Una consulta de solo lectura al catálogo confirmó que el índice compuesto de la migración `0002` no existe allí. Dos GET consecutivos a la vista previa del PR #126 devolvieron HTTP 302 hacia `vercel.com`, sin `x-vercel-cache`, en 0,485 s y 0,332 s. Estos tiempos corresponden a la redirección. No se aplicaron migraciones.
@@ -234,7 +238,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso de rendimiento.** Confirmar en qué base de Neon se habilitará la API y revisar la migración existente `0002` para ese entorno. Tras aplicarla de forma explícita, repetir `npm run db:explain-attendance` con límite 50 y registrar si PostgreSQL usa el índice. Repetir los dos GET a una vista previa conectada y accesible para medir la caché efectiva de Vercel.
+- **Próximo paso de rendimiento.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` allí antes y después. Registrar `orderIndexStatus` y `usesOrderIndex` con el límite 50. Medir después dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
