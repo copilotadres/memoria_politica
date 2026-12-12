@@ -459,6 +459,12 @@ try {
     const canonical = detailHtml.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(canonical, productionOrigin ? `${productionOrigin}/asistencia/${slug}/${date}` : undefined);
     const filtered = new URLSearchParams({ date, status });
+    const sessionList = await request(`/asistencia?date=${date}`);
+    assert.equal(sessionList.status, 200);
+    assert.match(
+      await sessionList.text(),
+      new RegExp(`href="/asistencia/descarga/${date}"[^>]*>Descargar sesión completa \\(CSV\\)</a>`),
+    );
     const sessionPages = Math.ceil(records.filter((record) => record.date === date).length / 20);
     if (sessionPages > 2) {
       const first = await request(`/asistencia?date=${date}&sort=reciente`);
@@ -466,6 +472,7 @@ try {
       const firstHtml = (await first.text()).replace(/<!--.*?-->/g, "");
       checkAttendanceStatusCounts(firstHtml, records.filter((record) => record.date === date));
       assert.match(firstHtml, /<span aria-current="page">Página 1 de \d+<\/span>/);
+      assert.ok(firstHtml.includes(`href="/asistencia/descarga/${date}"`));
       assert.ok(firstHtml.includes(`href="/asistencia?date=${date}&amp;sort=reciente&amp;page=${sessionPages}"`));
       const last = await request(`/asistencia?date=${date}&sort=reciente&page=${sessionPages}`);
       assert.equal(last.status, 200);
@@ -474,6 +481,7 @@ try {
       assert.match(lastHtml, new RegExp(`<span aria-current="page">Página ${sessionPages} de ${sessionPages}</span>`));
       assert.ok(lastHtml.includes(`href="/asistencia?date=${date}&amp;sort=reciente"`));
       assert.match(lastHtml, /Primera<\/a>/);
+      assert.ok(lastHtml.includes(`href="/asistencia/descarga/${date}"`));
 
       const beyondLastPage = await request(
         `/asistencia?date=${date}&sort=reciente&page=${sessionPages + 1}`,
