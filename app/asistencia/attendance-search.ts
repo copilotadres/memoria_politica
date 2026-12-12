@@ -76,22 +76,21 @@ function selectCandidates(date: string, from: string, to: string, newestFirst: b
   const inRange = (value: string) => (!from || value >= from) && (!to || value <= to);
 
   // Records from the same date keep publication order in either sort mode.
-  if (date) return inRange(date) ? attendanceByDate.get(date) ?? [] : [];
+  if (date) return { candidates: inRange(date) ? attendanceByDate.get(date) ?? [] : [] };
 
   const orderedRecords = newestFirst ? newestAttendance : searchableAttendance;
-  if (!from && !to) return orderedRecords;
+  if (!from && !to) return { candidates: orderedRecords };
 
   const dates = newestFirst ? newestDates : publicationDates;
   const matchingDates = dates.filter(inRange);
-  if (matchingDates.length === 1) return attendanceByDate.get(matchingDates[0]) ?? [];
-  if (matchingDates.length === dates.length) return orderedRecords;
+  if (matchingDates.length === 1) return { candidates: attendanceByDate.get(matchingDates[0]) ?? [] };
+  if (matchingDates.length === dates.length) return { candidates: orderedRecords };
 
   // Older publications may have dates interleaved in their original order.
-  if (!newestFirst && !publicationIsChronological) {
-    return orderedRecords.filter(({ record }) => inRange(record.date));
-  }
-
-  return matchingDates.flatMap((value) => attendanceByDate.get(value) ?? []);
+  const candidates = !newestFirst && !publicationIsChronological
+    ? orderedRecords.filter(({ record }) => inRange(record.date))
+    : matchingDates.flatMap((value) => attendanceByDate.get(value) ?? []);
+  return { candidates, matchingDates };
 }
 
 function countStatuses(records: readonly (typeof searchableAttendance)[number][]) {
@@ -107,14 +106,26 @@ const publishedStatusCounts = new Map([
   [searchableAttendance, allStatusCounts],
   [newestAttendance, allStatusCounts],
 ]);
-for (const records of attendanceByDate.values()) {
-  publishedStatusCounts.set(records, countStatuses(records));
+const statusCountsByDate = new Map<string, ReadonlyMap<string, number>>();
+for (const [date, records] of attendanceByDate) {
+  const counts = countStatuses(records);
+  publishedStatusCounts.set(records, counts);
+  statusCountsByDate.set(date, counts);
 }
 
 export function attendanceStatusCounts(
   records: typeof searchableAttendance,
+  completeSessionDates?: readonly string[],
 ): ReadonlyMap<string, number> {
-  return publishedStatusCounts.get(records) ?? countStatuses(records);
+  if (!completeSessionDates) return publishedStatusCounts.get(records) ?? countStatuses(records);
+
+  const counts = new Map<string, number>();
+  for (const date of completeSessionDates) {
+    for (const [status, count] of statusCountsByDate.get(date) ?? []) {
+      counts.set(status, (counts.get(status) ?? 0) + count);
+    }
+  }
+  return counts;
 }
 
 export function searchAttendance(params: AttendanceSearchParams) {
@@ -164,7 +175,9 @@ export function searchAttendance(params: AttendanceSearchParams) {
 
   const normalizedQuery = normalize(query);
   const terms = normalizedQuery ? normalizedQuery.split(/\s+/) : [];
-  const candidates = filterError ? [] : selectCandidates(date, from, to, sort === "reciente");
+  const { candidates, matchingDates } = filterError
+    ? { candidates: [], matchingDates: undefined }
+    : selectCandidates(date, from, to, sort === "reciente");
   const hasAdditionalFilters = status || department || party || terms.length > 0;
   const records = !hasAdditionalFilters ? candidates : candidates.filter(({ record, searchable }) =>
     (!status || record.status === status) &&
@@ -175,5 +188,6 @@ export function searchAttendance(params: AttendanceSearchParams) {
   const firstDate = candidates[0]?.record.date;
   const wholeSessionDate = !query && !hasAdditionalFilters && firstDate &&
     candidates === attendanceByDate.get(firstDate) ? firstDate : undefined;
-  return { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records, wholeSessionDate };
+  const completeSessionDates = hasAdditionalFilters ? undefined : matchingDates;
+  return { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records, wholeSessionDate, completeSessionDates };
 }
