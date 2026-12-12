@@ -22,14 +22,23 @@ try {
     const sql = neon(databaseUrl, {
       fetchOptions: { signal: AbortSignal.timeout(ATTENDANCE_QUERY_TIMEOUT_MS) },
     });
-    const [row] = await sql.query(
-      `EXPLAIN (ANALYZE FALSE, FORMAT JSON) ${ATTENDANCE_SELECT}`,
-      [DEFAULT_ATTENDANCE_LIMIT],
-    );
+    const [[index], [row]] = await sql.transaction([
+      sql`
+        SELECT indisvalid AND indisready AS usable
+        FROM pg_catalog.pg_index
+        WHERE indexrelid = pg_catalog.to_regclass(${`public.${orderIndex}`})
+          AND indrelid = pg_catalog.to_regclass('public.attendance_records')
+      `,
+      sql.query(
+        `EXPLAIN (ANALYZE FALSE, FORMAT JSON) ${ATTENDANCE_SELECT}`,
+        [DEFAULT_ATTENDANCE_LIMIT],
+      ),
+    ], { readOnly: true });
     const plan = row["QUERY PLAN"][0].Plan;
     report = {
       status: "ok",
       limit: DEFAULT_ATTENDANCE_LIMIT,
+      orderIndexStatus: index ? (index.usable ? "available" : "unusable") : "missing",
       usesOrderIndex: usesOrderIndex(plan),
     };
   }

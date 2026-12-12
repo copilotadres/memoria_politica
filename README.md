@@ -59,7 +59,7 @@ Después, ejecuta `npm run db:seed-attendance` para cargar los registros minimiz
 
 Ejecuta `npm run db:check-attendance` para verificar la conexión y el acceso de lectura a la tabla. El comando consulta como máximo una fila, devuelve solo un estado y termina la solicitud después de 15 segundos. `ready` indica que hay registros, `empty` que la tabla está vacía, y `migration_required` que falta la tabla. `not_configured` indica que falta `DATABASE_URL`, y `database_unavailable` agrupa fallos de conexión, permisos o esquema.
 
-Ejecuta `npm run db:explain-attendance` para comprobar si el plan de PostgreSQL usa el índice compuesto con el límite predeterminado. Usa `DATABASE_URL` y un solo `EXPLAIN` sin ejecutar el SELECT. Devuelve el estado, el límite y si el plan usa el índice, sin imprimir filas ni credenciales.
+Ejecuta `npm run db:explain-attendance` para revisar el índice compuesto con el límite predeterminado. Usa `DATABASE_URL` y envía una sola solicitud de solo lectura a Neon con una consulta al catálogo y un `EXPLAIN` sin ejecutar el SELECT. `orderIndexStatus` indica si el índice falta (`missing`), existe pero PostgreSQL no lo marca como válido y listo (`unusable`), o está disponible (`available`). `usesOrderIndex` indica si el plan lo usa. El comando omite filas y credenciales.
 
 El endpoint es de lectura; no aplica migraciones ni importa datos automáticamente. La integración con Neon es opcional y no es requisito para generar o servir las páginas estáticas.
 
