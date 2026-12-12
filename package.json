@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "db:check-attendance": "node scripts/check-attendance-database.mjs",
+    "db:explain-attendance": "node scripts/explain-attendance-database.mjs",
     "db:seed-attendance": "node scripts/seed-published-attendance.mjs",
     "ai:summary": "node scripts/summarize-evidence.mjs",
     "data:validate": "node scripts/data-provenance.mjs",

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { listAttendanceRecords } from "../app/db/attendance.mjs";
+import { ATTENDANCE_SELECT, listAttendanceRecords } from "../app/db/attendance.mjs";
 import { getDatabaseUrl } from "../app/db/database-url.mjs";
 import { loadDatabaseUrl } from "../scripts/database-environment.mjs";
 
@@ -45,6 +46,52 @@ test("attendance queries return explicit unavailable states without connecting",
   assert.deepEqual(await listAttendanceRecords(101, { DATABASE_URL: "" }), {
     status: "invalid_limit",
   });
+});
+
+test("the attendance read sends a single parameterized query", async (t) => {
+  const signal = new AbortController().signal;
+  const fetch = t.mock.method(globalThis, "fetch", async (_url, options) => {
+    const { query, params } = JSON.parse(options.body);
+    assert.equal(query, ATTENDANCE_SELECT);
+    assert.deepEqual(params.map(Number), [2]);
+    assert.equal(options.signal, signal);
+    return Response.json({ fields: [], rows: [] });
+  });
+  assert.deepEqual(await listAttendanceRecords(2, {
+    DATABASE_URL: "postgres://user:example@neon.invalid/database",
+  }, signal), { status: "ok", records: [] });
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("the attendance diagnostic explains the runtime query without executing it", () => {
+  const moduleUrl = new URL("../scripts/explain-attendance-database.mjs", import.meta.url);
+  const runtimeUrl = new URL("../app/db/attendance.mjs", import.meta.url);
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import assert from "node:assert/strict";
+    import { ATTENDANCE_SELECT } from ${JSON.stringify(runtimeUrl.href)};
+    let calls = 0;
+    globalThis.fetch = async (_url, { body, signal }) => {
+      calls++;
+      const { query, params } = JSON.parse(body);
+      assert.equal(query, "EXPLAIN (ANALYZE FALSE, FORMAT JSON) " + ATTENDANCE_SELECT);
+      assert.deepEqual(params.map(Number), [50]);
+      assert.ok(signal instanceof AbortSignal);
+      return Response.json({
+        fields: [{ name: "QUERY PLAN", dataTypeID: 114 }],
+        rows: [[JSON.stringify([{ Plan: { Plans: [
+          { "Index Name": "attendance_records_session_date_representative_idx" },
+        ] } }])]],
+      });
+    };
+    await import(${JSON.stringify(moduleUrl.href)});
+    assert.equal(calls, 1);
+  `], {
+    env: { ...process.env, DATABASE_URL: "postgres://user:example@neon.invalid/database" },
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { status: "ok", limit: 50, usesOrderIndex: true });
 });
 
 test("attendance database access stays request-time and schema creation is additive", async () => {
