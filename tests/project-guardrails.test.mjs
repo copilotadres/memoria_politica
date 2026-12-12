@@ -67,8 +67,6 @@ test("the source directory links to the official source and discloses reuse limi
 
 test("the verified Divipole source cites its license and warns against unvalidated map data", async () => {
   const page = await readFile("app/fuentes/page.tsx", "utf8");
-  assert.match(page, /https:\/\/www\.datos\.gov\.co\/d\/mv2e-prx5/);
-  assert.match(page, /https:\/\/www\.datos\.gov\.co\/resource\/mv2e-prx5\.json/);
   assert.match(page, /Creative Commons Atribución\/Reconocimiento-CompartirIgual\s+4\.0\s+Internacional/);
   assert.match(page, /ocho filas con coordenadas fuera de[\s\S]*rangos geográficos válidos/);
   assert.match(page, /No se han importado ni publicado filas/);
@@ -77,9 +75,6 @@ test("the verified Divipole source cites its license and warns against unvalidat
 test("the senators directory is documented as official but not approved for profiles", async () => {
   const page = await readFile("app/fuentes/page.tsx", "utf8");
 
-  assert.match(page, /https:\/\/www\.datos\.gov\.co\/d\/sjwx-dr6n/);
-  assert.match(page, /https:\/\/www\.datos\.gov\.co\/resource\/sjwx-dr6n\.json/);
-  assert.match(page, /DIRECTORIO DE SENADORES DE LA REPUBLICA/);
   assert.match(page, /privacidad no ha sido aprobada/);
   assert.match(page, /No se han importado ni publicado perfiles/);
 });

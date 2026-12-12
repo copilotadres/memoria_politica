@@ -78,6 +78,23 @@ try {
   assert.equal(sourceMatch.status, 200);
   assert.match(await sourceMatch.text(), /id="asistencia-title"/);
 
+  for (const [id, card, keywords, statusMessage] of [
+    ["mv2e-prx5", "divipole", "registraduria coordenadas", /No se han importado ni publicado filas/],
+    ["sjwx-dr6n", "senadores", "senado comisiones", /No se han importado ni publicado perfiles/],
+  ]) {
+    for (const query of [id, keywords]) {
+      const response = await request(`/fuentes?${new URLSearchParams({ q: query })}`);
+      assert.equal(response.status, 200);
+      const html = (await response.text()).replace(/<!--.*?-->/g, "");
+      const sourceCard = html.match(new RegExp(`<section aria-labelledby="${card}-title"[\\s\\S]*?</section>`))?.[0];
+      assert.ok(sourceCard, query);
+      assert.match(sourceCard, statusMessage);
+      assert.ok(sourceCard.includes(`href="https://www.datos.gov.co/d/${id}"`));
+      assert.ok(sourceCard.includes(`href="https://www.datos.gov.co/resource/${id}.json"`));
+      assert.match(html, /Se encontraron 1 de 5 fuentes\./);
+    }
+  }
+
   for (const [params, error] of [
     [new URLSearchParams([["q", "48i3-vuny"], ["q", "5pt5-nxdp"]]), "Usa un solo valor para la búsqueda."],
     [new URLSearchParams({ q: "48i3-vuny ".repeat(12) + "x" }), "La búsqueda admite hasta 120 caracteres."],

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import attendanceSource from "@/data/manifests/48i3-vuny.json";
 import representativesSource from "@/data/manifests/5pt5-nxdp.json";
+import divipoleSource from "@/data/manifests/mv2e-prx5.json";
+import senatorsSource from "@/data/manifests/sjwx-dr6n.json";
 import { publishedAttendance } from "@/data/published-attendance.mjs";
 import { publishedProfiles } from "@/data/published-profiles.mjs";
 import { formatAttendanceDate } from "@/app/asistencia/attendance-utils.mjs";
@@ -12,6 +14,8 @@ import { createSourceSearch } from "./source-search.mjs";
 const { searchSources, sourceCount } = createSourceSearch({
   asistencia: attendanceSource,
   representantes: representativesSource,
+  divipole: divipoleSource,
+  senadores: senatorsSource,
 });
 
 const attendanceDates = [...new Set(publishedAttendance.records.map(({ date }) => date))].sort();
@@ -28,10 +32,8 @@ export const metadata: Metadata = {
 
 const registraduriaUrl =
   "https://observatorio.registraduria.gov.co/views/electoral/historicos-resultados.php";
-const divipoleUrl = "https://www.datos.gov.co/d/mv2e-prx5";
-const divipoleApiUrl = "https://www.datos.gov.co/resource/mv2e-prx5.json";
-const senatorsUrl = "https://www.datos.gov.co/d/sjwx-dr6n";
-const senatorsApiUrl = "https://www.datos.gov.co/resource/sjwx-dr6n.json";
+const { catalogUrl: divipoleUrl, apiUrl: divipoleApiUrl } = divipoleSource.source;
+const { catalogUrl: senatorsUrl, apiUrl: senatorsApiUrl } = senatorsSource.source;
 const ccBySaUrl = "https://creativecommons.org/licenses/by-sa/4.0/deed.es";
 const dataTermsUrl = "https://herramientas.datos.gov.co/terminos";
 const MAX_QUERY_LENGTH = 120;
@@ -280,7 +282,7 @@ async function SourceDirectory({
             id="senadores-title"
             className="mt-3 text-2xl font-semibold text-slate-950"
           >
-            DIRECTORIO DE SENADORES DE LA REPUBLICA
+            {senatorsSource.source.title}
           </h2>
           <p className="mt-4 leading-7 text-slate-700">
             Datos.gov.co atribuye el conjunto al Senado de la República y lo identifica
@@ -356,7 +358,7 @@ async function SourceDirectory({
             id="divipole-title"
             className="mt-3 text-2xl font-semibold text-slate-950"
           >
-            Divipole Elecciones Territoritoriales 2023 con georreferenciación
+            {divipoleSource.source.title}
           </h2>
           <p className="mt-4 leading-7 text-slate-700">
             Datos.gov.co atribuye este conjunto a la Registraduría Nacional del Estado
