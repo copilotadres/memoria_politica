@@ -1,15 +1,13 @@
-export const sourceCatalog = [
+const sourceCatalog = [
   {
     id: "asistencia",
     searchableText: [
-      "48i3-vuny Cámara de Representantes ASISTENCIA HONORABLES REPRESENTANTES SESIONES PLENARIAS",
       "Datos.gov.co JSON CSV registros publicados licencia Creative Commons Atribución CompartirIgual CC BY-SA 4.0",
     ].join(" "),
   },
   {
     id: "representantes",
     searchableText: [
-      "5pt5-nxdp Cámara de Representantes REPRESENTANTES PERIODO 2026 2027",
       "Datos.gov.co perfiles públicos nombres partido movimiento circunscripción",
       "datos estáticos minimizados duplicados exactos eliminados, campos de contacto excluidos",
       "licencia declarada Creative Commons Atribución CompartirIgual CC BY-SA 4.0",
@@ -56,15 +54,22 @@ function normalizeSearchText(value) {
     .toLowerCase();
 }
 
-export function searchSources(query) {
-  const terms = normalizeSearchText(query).trim().split(/\s+/).filter(Boolean);
+/** @param {Record<string, { id: string, source: { title: string, publisher: string } }>} manifests */
+export function createSourceSearch(manifests) {
+  const index = sourceCatalog.map((entry) => {
+    const manifest = manifests[entry.id];
+    const searchableText = manifest
+      ? [manifest.id, manifest.source.publisher, manifest.source.title, entry.searchableText].join(" ")
+      : entry.searchableText;
+    return { id: entry.id, searchText: normalizeSearchText(searchableText) };
+  });
 
-  if (terms.length === 0) {
-    return sourceCatalog;
+  function searchSources(query) {
+    const terms = normalizeSearchText(query).trim().split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return index;
+
+    return index.filter(({ searchText }) => terms.every((term) => searchText.includes(term)));
   }
 
-  return sourceCatalog.filter((source) => {
-    const searchableText = normalizeSearchText(source.searchableText);
-    return terms.every((term) => searchableText.includes(term));
-  });
+  return { searchSources, sourceCount: index.length };
 }
