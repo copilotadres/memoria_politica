@@ -57,7 +57,8 @@ for (const entry of searchableAttendance) {
 }
 
 export const publishedDates = new Set(attendanceByDate.keys());
-export const dateOptions = [...publishedDates].sort().reverse().map((value) => ({
+const newestDates = [...publishedDates].sort().reverse();
+export const dateOptions = newestDates.map((value) => ({
   value,
   label: formatAttendanceDate(value),
 }));
@@ -65,6 +66,31 @@ export const dateOptions = [...publishedDates].sort().reverse().map((value) => (
 const newestAttendance = [...searchableAttendance].sort((a, b) =>
   b.record.date.localeCompare(a.record.date),
 );
+
+const publicationDates = [...publishedDates];
+const publicationIsChronological = searchableAttendance.every(({ record }, index) =>
+  index === 0 || searchableAttendance[index - 1].record.date <= record.date,
+);
+
+function selectCandidates(date: string, from: string, to: string, newestFirst: boolean) {
+  const inRange = (value: string) => (!from || value >= from) && (!to || value <= to);
+
+  // Records from the same date keep publication order in either sort mode.
+  if (date) return inRange(date) ? attendanceByDate.get(date) ?? [] : [];
+
+  const orderedRecords = newestFirst ? newestAttendance : searchableAttendance;
+  if (!from && !to) return orderedRecords;
+
+  // Older publications may have dates interleaved in their original order.
+  if (!newestFirst && !publicationIsChronological) {
+    return orderedRecords.filter(({ record }) => inRange(record.date));
+  }
+
+  const dates = newestFirst ? newestDates : publicationDates;
+  const matchingDates = dates.filter(inRange);
+  if (matchingDates.length === dates.length) return orderedRecords;
+  return matchingDates.flatMap((value) => attendanceByDate.get(value) ?? []);
+}
 
 function countStatuses(records: readonly (typeof searchableAttendance)[number][]) {
   const counts = new Map<string, number>();
@@ -136,20 +162,13 @@ export function searchAttendance(params: AttendanceSearchParams) {
 
   const normalizedQuery = normalize(query);
   const terms = normalizedQuery ? normalizedQuery.split(/\s+/) : [];
-  // Records from the same date keep publication order in either sort mode.
-  const candidates = date
-    ? attendanceByDate.get(date) ?? []
-    : sort === "reciente" ? newestAttendance : searchableAttendance;
-  const hasAdditionalFilters = status || from || to || department || party || terms.length > 0;
-  const records = filterError
-    ? []
-    : !hasAdditionalFilters ? candidates : candidates.filter(({ record, searchable }) =>
-        (!status || record.status === status) &&
-        (!from || record.date >= from) &&
-        (!to || record.date <= to) &&
-        (!department || record.department === department) &&
-        (!party || record.party === party) &&
-        terms.every((term) => searchable.includes(term)),
-      );
+  const candidates = filterError ? [] : selectCandidates(date, from, to, sort === "reciente");
+  const hasAdditionalFilters = status || department || party || terms.length > 0;
+  const records = !hasAdditionalFilters ? candidates : candidates.filter(({ record, searchable }) =>
+    (!status || record.status === status) &&
+    (!department || record.department === department) &&
+    (!party || record.party === party) &&
+    terms.every((term) => searchable.includes(term)),
+  );
   return { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records };
 }

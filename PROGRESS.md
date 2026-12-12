@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de los intervalos.** La prueba HTTP comparó los primeros 20 detalles del listado y el CSV completo de un intervalo de dos sesiones en ambos modos de ordenación. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Búsqueda por intervalos de asistencia.** Base `172e3ca` de `main`, con el PR [#131](https://github.com/copilotadres/memoria_politica/pull/131) integrado. El listado y el CSV seleccionan las fechas del intervalo en el índice local por sesión antes de aplicar los demás filtros. Con `48i3-vuny`, esos filtros reciben 180 candidatos en un intervalo de una sesión y 360 en uno de dos, frente a los 1.440 registros que se recorrían antes para evaluar el intervalo. Si las fechas de una publicación aparecen intercaladas, el modo de publicación conserva ese orden mediante un recorrido directo.
+
 - **Verificación de los parámetros del CSV filtrado.** La prueba HTTP confirmó que la página repetida y los parámetros ajenos dejan intactas las coincidencias, y que repetir un filtro admitido devuelve HTTP 400. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Parámetros de la descarga filtrada.** Base `f31ae4a` de `main`, con el PR [#130](https://github.com/copilotadres/memoria_politica/pull/130) integrado. La ruta CSV extrae únicamente los ocho criterios compartidos con el listado de asistencia. Limita a ocho las búsquedas de parámetros, con independencia de cuántos nombres ajenos tenga la URL. `page` se omite porque el archivo incluye todas las coincidencias. Los filtros admitidos repetidos conservan el error HTTP 400.
@@ -249,7 +253,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en asistencia.** Evaluar si el índice local por sesión puede acotar los candidatos de una búsqueda por intervalo de fechas. Comparar cuántos registros se revisan para un intervalo corto y comprobar que el listado y el CSV conservan coincidencias y orden en ambos modos de ordenación.
+- **Próximo paso en asistencia.** Reutilizar el CSV estático cuando un intervalo sin otros filtros contiene exactamente una sesión publicada. Verificar por HTTP que el enlace apunta al mismo archivo de sesión y que un intervalo de varias sesiones o un filtro adicional conserva la descarga de coincidencias.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
