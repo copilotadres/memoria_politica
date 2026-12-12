@@ -509,7 +509,7 @@ try {
     assert.equal(listed.status, 200);
     assert.ok((await listed.text()).includes(`href="${path.replaceAll("&", "&amp;")}"`));
     await checkCsv(
-      `${path}&page=2&sort=reciente`,
+      `${path}&page=2&page=invalida&vista=compacta&vista=detallada&sort=reciente`,
       `asistencia-${sourceId}-filtrada.csv`,
       records.filter((record) => record.date === date && record.status === status),
     );

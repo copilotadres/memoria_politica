@@ -14,6 +14,8 @@ export type AttendanceSearchParams = {
 };
 
 type AttendanceFilter = keyof AttendanceSearchParams;
+export const attendanceResultFilters = ["q", "status", "date", "from", "to", "department", "party", "sort"] as const;
+const filterNames = [...attendanceResultFilters, "page"] as const;
 type AttendanceFilterError = { message: string; fields: AttendanceFilter[] };
 
 function getSingleValue(value: string | string[] | undefined) {
@@ -99,7 +101,6 @@ export function searchAttendance(params: AttendanceSearchParams) {
   const sort = getSingleValue(params.sort);
   const pageValue = getSingleValue(params.page);
   const requestedPage = pageValue === "" ? 1 : Number(pageValue);
-  const filterNames = ["q", "status", "date", "from", "to", "department", "party", "page", "sort"] as const;
   const repeatedFilters = filterNames.filter((name) => Array.isArray(params[name]));
   const invalidRangeDates = (["from", "to"] as const).filter((name) => {
     const value = name === "from" ? from : to;
