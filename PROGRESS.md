@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del CSV completo.** La prueba HTTP siguió el enlace desde el listado, comparó la descarga con los registros publicados y comprobó el mismo destino en la página 2. También pasó la validación de las descargas por sesión y con filtros combinados. Pasaron `npm test` (117/117), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **CSV completo desde el listado de asistencia.** Base `734a891` de `main`, con el PR [#129](https://github.com/copilotadres/memoria_politica/pull/129) integrado. Desde cualquier página del listado sin filtros se puede descargar el CSV completo de la publicación local `48i3-vuny`. El enlace reutiliza el archivo de `/asistencia/descarga`, generado durante el build y servido sin consultas a Neon. Las sesiones completas mantienen su archivo estático y las combinaciones de filtros u orden usan la descarga de resultados.
+
 - **Descarga estática desde el listado de asistencia.** Base `31a9c44` de `main`, con el PR [#128](https://github.com/copilotadres/memoria_politica/pull/128) integrado. Cuando la fecha seleccionada abarca una sesión completa, el listado enlaza su CSV generado durante el build. Esto vale también al paginar o cambiar el orden por fecha. La descarga sirve los mismos registros sin ejecutar la ruta dinámica, que sigue disponible para resultados con filtros adicionales.
 - **Verificación de la descarga.** La prueba HTTP comprobó el enlace al CSV de sesión con fecha exacta, orden reciente y paginación, y verificó las descargas con criterios adicionales. Pasaron `npm test` (117/117), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
@@ -241,7 +245,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en asistencia.** Ofrecer desde el listado sin filtros el enlace al CSV completo ya generado durante el build. Verificar por HTTP que paginar conserva el destino y que los filtros combinados siguen enlazando solo sus coincidencias.
+- **Próximo paso en asistencia.** Revisar cómo la descarga filtrada procesa los parámetros. Limitar el trabajo a los criterios admitidos y verificar por HTTP que los parámetros ajenos y `page` se ignoran, los filtros repetidos se rechazan y el CSV conserva las coincidencias.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
