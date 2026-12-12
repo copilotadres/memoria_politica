@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del índice de fuentes.** Las pruebas cubren búsquedas por identificador, institución, título y palabras clave. Una prueba con metadatos de ejemplo confirma que el índice usa el manifiesto suministrado. La comprobación HTTP verificó los enlaces a las fichas de asistencia y perfiles. Pasaron `npm test` (111/111), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Índice de fuentes publicadas (Fase 4 de `PLAN.md`).** Base: `main` en `dde4c38`, con el PR [#122](https://github.com/copilotadres/memoria_politica/pull/122) integrado. `/fuentes` toma identificador, título y publicador de los manifiestos locales de asistencia (`48i3-vuny`) y perfiles (`5pt5-nxdp`). Conserva las palabras clave editoriales y normaliza el índice al cargar el módulo. No requiere llamadas externas ni variables nuevas.
+
 - **Verificación del enlace de procedencia.** La prueba HTTP siguió el enlace desde `/perfiles`, comprobó que el identificador abre la ficha de representantes y verificó el enlace de regreso dentro de esa ficha. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Enlace de procedencia de perfiles (Fase 4 de `PLAN.md`).** Base: `main` en `ac6706b`, con el PR [#121](https://github.com/copilotadres/memoria_politica/pull/121) integrado. La sección de procedencia de `/perfiles` construye el enlace a `/fuentes` con el identificador `5pt5-nxdp` de la publicación local. El enlace abre la ficha interna al seleccionarlo, sin precarga automática. La ficha ofrece el regreso al directorio.
@@ -214,7 +218,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/fuentes`.** Revisar cómo el índice obtiene los identificadores y demás metadatos de las fichas de asistencia y perfiles. Reutilizar los manifiestos locales donde hoy hay valores duplicados. La verificación debe confirmar que cada identificador devuelve su ficha y que las búsquedas por institución y palabras clave conservan sus coincidencias.
+- **Próximo paso en `/fuentes`.** Incorporar al índice los metadatos de los manifiestos de Divipole (`mv2e-prx5`) y senadores (`sjwx-dr6n`) para localizar sus fichas por identificador. La prueba HTTP debe verificar que ambas fichas muestran su estado pendiente y que las búsquedas por institución y palabras clave siguen funcionando.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.

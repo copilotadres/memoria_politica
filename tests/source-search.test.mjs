@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { searchSources } from "../app/fuentes/source-search.mjs";
+import { createSourceSearch } from "../app/fuentes/source-search.mjs";
+
+const [attendance, profiles] = await Promise.all(
+  ["48i3-vuny", "5pt5-nxdp"].map(async (id) =>
+    JSON.parse(await readFile(new URL(`../data/manifests/${id}.json`, import.meta.url), "utf8")),
+  ),
+);
+const { searchSources } = createSourceSearch({ asistencia: attendance, representantes: profiles });
 
 test("an empty source search returns the full directory", () => {
   assert.deepEqual(
@@ -26,9 +34,21 @@ test("unmatched terms return no source records", () => {
 
 test("finds the published attendance source by institution or dataset ID", () => {
   assert.deepEqual(searchSources("camara plenarias").map(({ id }) => id), ["asistencia"]);
-  assert.deepEqual(searchSources("48i3-vuny").map(({ id }) => id), ["asistencia"]);
+  assert.deepEqual(searchSources(attendance.id).map(({ id }) => id), ["asistencia"]);
 });
 
-test("finds the published profiles source by dataset ID", () => {
-  assert.deepEqual(searchSources("5pt5-nxdp").map(({ id }) => id), ["representantes"]);
+test("finds the published profiles source by institution, title, keywords or dataset ID", () => {
+  assert.deepEqual(searchSources(profiles.id).map(({ id }) => id), ["representantes"]);
+  assert.deepEqual(searchSources("camara de representantes").map(({ id }) => id), ["asistencia", "representantes"]);
+  assert.deepEqual(searchSources("periodo 2026 2027").map(({ id }) => id), ["representantes"]);
+  assert.deepEqual(searchSources("circunscripcion perfiles").map(({ id }) => id), ["representantes"]);
+});
+
+test("uses supplied manifest metadata for the searchable identity", () => {
+  const { searchSources: searchFixture } = createSourceSearch({
+    asistencia: { id: "fuente-ejemplo", source: { publisher: "Entidad de prueba", title: "Sesiones de ejemplo" } },
+    representantes: profiles,
+  });
+  assert.deepEqual(searchFixture("fuente-ejemplo entidad sesiones").map(({ id }) => id), ["asistencia"]);
+  assert.deepEqual(searchFixture(attendance.id), []);
 });

@@ -7,7 +7,12 @@ import representativesSource from "@/data/manifests/5pt5-nxdp.json";
 import { publishedAttendance } from "@/data/published-attendance.mjs";
 import { publishedProfiles } from "@/data/published-profiles.mjs";
 import { formatAttendanceDate } from "@/app/asistencia/attendance-utils.mjs";
-import { searchSources, sourceCatalog } from "./source-search.mjs";
+import { createSourceSearch } from "./source-search.mjs";
+
+const { searchSources, sourceCount } = createSourceSearch({
+  asistencia: attendanceSource,
+  representantes: representativesSource,
+});
 
 const attendanceDates = [...new Set(publishedAttendance.records.map(({ date }) => date))].sort();
 const firstAttendanceDate = attendanceDates[0];
@@ -151,8 +156,8 @@ async function SourceDirectory({
         ) : (
           <p role="status" aria-live="polite" className="mt-4 text-sm text-slate-700">
             {query
-              ? `Se encontraron ${matchingSources.length} de ${sourceCatalog.length} fuentes.`
-              : `Directorio de ${sourceCatalog.length} fuentes identificadas.`}
+              ? `Se encontraron ${matchingSources.length} de ${sourceCount} fuentes.`
+              : `Directorio de ${sourceCount} fuentes identificadas.`}
           </p>
         )}
         <p className="mt-2 text-sm leading-6 text-slate-600">
