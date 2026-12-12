@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de las fichas pendientes.** La prueba HTTP encontró cada ficha por identificador y por institución con palabras clave. También verificó sus enlaces oficiales y el aviso de que no se han importado ni publicado registros. Pasaron `npm test` (112/112), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Búsqueda de fichas pendientes por identificador (Fase 4 de `PLAN.md`).** Base: `main` en `a51f178`, con el PR [#123](https://github.com/copilotadres/memoria_politica/pull/123) integrado. `/fuentes` indexa los manifiestos locales de Divipole (`mv2e-prx5`) y senadores (`sjwx-dr6n`) y reutiliza sus títulos y enlaces oficiales. El buscador sigue operando sobre metadatos locales. Las fichas conservan su estado de revisión pendiente.
+
 - **Verificación del índice de fuentes.** Las pruebas cubren búsquedas por identificador, institución, título y palabras clave. Una prueba con metadatos de ejemplo confirma que el índice usa el manifiesto suministrado. La comprobación HTTP verificó los enlaces a las fichas de asistencia y perfiles. Pasaron `npm test` (111/111), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Índice de fuentes publicadas (Fase 4 de `PLAN.md`).** Base: `main` en `dde4c38`, con el PR [#122](https://github.com/copilotadres/memoria_politica/pull/122) integrado. `/fuentes` toma identificador, título y publicador de los manifiestos locales de asistencia (`48i3-vuny`) y perfiles (`5pt5-nxdp`). Conserva las palabras clave editoriales y normaliza el índice al cargar el módulo. No requiere llamadas externas ni variables nuevas.
@@ -218,7 +222,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/fuentes`.** Incorporar al índice los metadatos de los manifiestos de Divipole (`mv2e-prx5`) y senadores (`sjwx-dr6n`) para localizar sus fichas por identificador. La prueba HTTP debe verificar que ambas fichas muestran su estado pendiente y que las búsquedas por institución y palabras clave siguen funcionando.
+- **Próximo paso en `/estado`.** Enlazar las dos fuentes pendientes desde el resumen de estado a sus fichas en `/fuentes`, usando los identificadores de los manifiestos locales. La prueba HTTP debe seguir ambos enlaces y comprobar que cada destino muestra el motivo de revisión pendiente.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.

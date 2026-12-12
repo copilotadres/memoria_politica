@@ -3,12 +3,17 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createSourceSearch } from "../app/fuentes/source-search.mjs";
 
-const [attendance, profiles] = await Promise.all(
-  ["48i3-vuny", "5pt5-nxdp"].map(async (id) =>
+const [attendance, profiles, divipole, senators] = await Promise.all(
+  ["48i3-vuny", "5pt5-nxdp", "mv2e-prx5", "sjwx-dr6n"].map(async (id) =>
     JSON.parse(await readFile(new URL(`../data/manifests/${id}.json`, import.meta.url), "utf8")),
   ),
 );
-const { searchSources } = createSourceSearch({ asistencia: attendance, representantes: profiles });
+const { searchSources } = createSourceSearch({
+  asistencia: attendance,
+  representantes: profiles,
+  divipole,
+  senadores: senators,
+});
 
 test("an empty source search returns the full directory", () => {
   assert.deepEqual(
@@ -51,4 +56,11 @@ test("uses supplied manifest metadata for the searchable identity", () => {
   });
   assert.deepEqual(searchFixture("fuente-ejemplo entidad sesiones").map(({ id }) => id), ["asistencia"]);
   assert.deepEqual(searchFixture(attendance.id), []);
+});
+
+test("finds pending sources by dataset ID, institution and keywords", () => {
+  assert.deepEqual(searchSources(divipole.id).map(({ id }) => id), ["divipole"]);
+  assert.deepEqual(searchSources(senators.id).map(({ id }) => id), ["senadores"]);
+  assert.deepEqual(searchSources("registraduria coordenadas").map(({ id }) => id), ["divipole"]);
+  assert.deepEqual(searchSources("senado comisiones").map(({ id }) => id), ["senadores"]);
 });
