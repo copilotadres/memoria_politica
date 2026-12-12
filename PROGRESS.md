@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del enlace de procedencia.** La prueba HTTP siguió el enlace desde `/perfiles`, comprobó que el identificador abre la ficha de representantes y verificó el enlace de regreso dentro de esa ficha. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Enlace de procedencia de perfiles (Fase 4 de `PLAN.md`).** Base: `main` en `ac6706b`, con el PR [#121](https://github.com/copilotadres/memoria_politica/pull/121) integrado. La sección de procedencia de `/perfiles` construye el enlace a `/fuentes` con el identificador `5pt5-nxdp` de la publicación local. El enlace abre la ficha interna al seleccionarlo, sin precarga automática. La ficha ofrece el regreso al directorio.
+
 - **Verificación de los filtros aplicados.** La prueba HTTP comprobó los tres enlaces de retiro desde una URL con página 2 y siguió el de circunscripción hasta la página 1 con los demás criterios. También verificó que el resumen se omite con filtros inválidos o vacíos. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Filtros aplicados en `/perfiles` (Fase 4 de `PLAN.md`).** Base: `main` en `f7716c1`, con el PR [#120](https://github.com/copilotadres/memoria_politica/pull/120) integrado. Junto a los resultados aparecen las palabras clave, el partido y la circunscripción activos. Los enlaces reutilizan el patrón de asistencia y la URL del directorio para quitar un criterio y regresar a la primera página con los demás. La publicación local `5pt5-nxdp` sigue siendo la fuente de las etiquetas.
@@ -210,7 +214,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/perfiles`.** Añadir en la sección de procedencia un enlace a la ficha interna del conjunto en `/fuentes`, a partir del identificador de la publicación local. La prueba HTTP debe seguir el enlace y verificar que aparece la ficha de representantes con su enlace de vuelta al directorio.
+- **Próximo paso en `/fuentes`.** Revisar cómo el índice obtiene los identificadores y demás metadatos de las fichas de asistencia y perfiles. Reutilizar los manifiestos locales donde hoy hay valores duplicados. La verificación debe confirmar que cada identificador devuelve su ficha y que las búsquedas por institución y palabras clave conservan sus coincidencias.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
