@@ -531,6 +531,19 @@ try {
     const newestList = await request(`/asistencia?${recentRange}`);
     assert.equal(newestList.status, 200);
     const newestListHtml = await newestList.text();
+    checkAttendanceStatusCounts(newestListHtml, newestRows);
+    const statusRange = new URLSearchParams(range);
+    statusRange.set("status", filteredRows[0].status);
+    assert.ok(listedHtml.includes(`href="/asistencia?${statusRange.toString().replaceAll("&", "&amp;")}"`));
+    const department = filteredRows[0].department;
+    const departmentalRange = new URLSearchParams(range);
+    departmentalRange.set("department", department);
+    const departmentalList = await request(`/asistencia?${departmentalRange}`);
+    assert.equal(departmentalList.status, 200);
+    checkAttendanceStatusCounts(
+      await departmentalList.text(),
+      filteredRows.filter((record) => record.department === department),
+    );
     for (const [params, html, expected] of [
       [range, listedHtml, filteredRows],
       [recentRange, newestListHtml, newestRows],

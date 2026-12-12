@@ -113,7 +113,7 @@ async function AttendanceDirectory({
 }: {
   searchParams: SearchParams;
 }) {
-  const { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records, wholeSessionDate } =
+  const { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records, wholeSessionDate, completeSessionDates } =
     searchAttendance(await searchParams);
   const pageCount = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
   const pageOutOfRange = records.length > 0 && requestedPage > pageCount;
@@ -153,7 +153,7 @@ async function AttendanceDirectory({
     : firstPageQuery
       ? { href: `/asistencia/descarga/filtrada?${firstPageQuery}`, label: "Descargar resultados filtrados (CSV)" }
       : { href: "/asistencia/descarga", label: "Descargar todos los registros (CSV)" };
-  const statusCounts = status ? undefined : attendanceStatusCounts(records);
+  const statusCounts = status ? undefined : attendanceStatusCounts(records, completeSessionDates);
 
   function errorAttributes(field: keyof AttendanceSearchParams) {
     return filterError?.fields.includes(field)
