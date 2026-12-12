@@ -542,6 +542,23 @@ try {
       ));
       await checkCsv(`/asistencia/descarga/filtrada?${params}`, `asistencia-${sourceId}-filtrada.csv`, expected);
     }
+    const lastSessionRows = records.filter((record) => record.date === to);
+    const oneSession = await request(`/asistencia?from=${to}&sort=reciente&page=2`);
+    assert.equal(oneSession.status, 200);
+    const oneSessionHtml = await oneSession.text();
+    const sessionHref = oneSessionHtml.match(
+      /href="([^"]+)"[^>]*>Descargar sesión completa \(CSV\)<\/a>/,
+    )?.[1];
+    assert.equal(sessionHref, `/asistencia/descarga/${to}`);
+    await checkCsv(sessionHref, `asistencia-${sourceId}-${to}.csv`, lastSessionRows);
+
+    const filteredSession = new URLSearchParams({ from: to, status: lastSessionRows[0].status });
+    const filteredSessionList = await request(`/asistencia?${filteredSession}`);
+    assert.equal(filteredSessionList.status, 200);
+    const filteredSessionHtml = await filteredSessionList.text();
+    assert.ok(filteredSessionHtml.includes(`href="/asistencia/descarga/filtrada?${filteredSession.toString().replaceAll("&", "&amp;")}"`));
+    assert.doesNotMatch(filteredSessionHtml, /Descargar sesión completa \(CSV\)/);
+
     await checkCsv(
       `/asistencia/descarga/filtrada?from=${to}`,
       `asistencia-${sourceId}-filtrada.csv`,
