@@ -3,6 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import divipoleSource from "@/data/manifests/mv2e-prx5.json";
 import senatorsSource from "@/data/manifests/sjwx-dr6n.json";
+import { publishedAttendance } from "@/data/published-attendance.mjs";
+import { publishedProfiles } from "@/data/published-profiles.mjs";
+
+const formatCount = new Intl.NumberFormat("es-CO");
+const attendanceCount = formatCount.format(publishedAttendance.records.length);
+const profileCount = formatCount.format(publishedProfiles.records.length);
 
 export const metadata: Metadata = {
   ...canonicalMetadata("/estado"),
@@ -55,14 +61,14 @@ export default function StatusPage() {
             </li>
             <li>Manifiestos de procedencia validados localmente.</li>
             <li>
-              <Link href="/asistencia" className="font-semibold text-blue-700 underline underline-offset-4">
-                Asistencia a sesiones plenarias
+              <Link href="/asistencia" prefetch={false} className="font-semibold text-blue-700 underline underline-offset-4">
+                {attendanceCount} registros de asistencia a sesiones plenarias
               </Link>{" "}
               con búsqueda, filtros y detalle por representante y fecha.
             </li>
             <li>
-              <Link href="/perfiles" className="font-semibold text-blue-700 underline underline-offset-4">
-                Perfiles minimizados
+              <Link href="/perfiles" prefetch={false} className="font-semibold text-blue-700 underline underline-offset-4">
+                {profileCount} perfiles minimizados
               </Link>{" "}
               de Representantes a la Cámara con atribución, licencia y límites de la
               adaptación visibles.
@@ -127,6 +133,7 @@ export default function StatusPage() {
         <Link
           className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:text-blue-900"
           href="/fuentes"
+          prefetch={false}
         >
           Consultar fuentes oficiales
         </Link>
