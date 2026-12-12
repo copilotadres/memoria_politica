@@ -142,6 +142,23 @@ try {
   assert.match(profilesHtml, /2026-11-11/);
   assert.match(profilesHtml, /CC BY-SA 4\.0/);
   assert.doesNotMatch(profilesHtml, /id="profile-active-filters"/);
+  const profileProvenance = profilesHtml.match(
+    /<section aria-labelledby="profile-provenance-title"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(profileProvenance);
+  const profileSourceHref = profileProvenance.match(
+    /href="([^"]+)">Ver la ficha de perfiles en el directorio de fuentes<\/a>/,
+  )?.[1];
+  assert.equal(profileSourceHref, `/fuentes?q=${publishedProfiles.sourceId}`);
+
+  const profileSource = await request(profileSourceHref);
+  assert.equal(profileSource.status, 200);
+  const profileSourceCard = (await profileSource.text()).match(
+    /<section aria-labelledby="representantes-title"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(profileSourceCard);
+  assert.match(profileSourceCard, /href="\/perfiles">Consultar los perfiles<\/a>/);
+
   const normalizedProfilesHtml = profilesHtml.replace(/<!--.*?-->/g, "");
   assert.match(normalizedProfilesHtml, /<span aria-current="page">\s*Página 1 de 10\s*<\/span>/);
   assert.match(normalizedProfilesHtml, /href="\/perfiles\?page=10">\s*Última página\s*<\/a>/);

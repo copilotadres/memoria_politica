@@ -136,6 +136,15 @@ export default function ProfilesPage({
           interpreta.
           La adaptación se comparte bajo CC BY-SA 4.0 o una licencia compatible.
         </p>
+        <p className="mt-3">
+          <Link
+            href={{ pathname: "/fuentes", query: { q: publishedProfiles.sourceId } }}
+            prefetch={false}
+            className="font-semibold text-blue-700 underline underline-offset-4"
+          >
+            Ver la ficha de perfiles en el directorio de fuentes
+          </Link>
+        </p>
       </section>
 
       <Suspense
