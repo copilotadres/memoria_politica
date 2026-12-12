@@ -80,7 +80,19 @@ try {
 
   const statusPage = await request("/estado");
   assert.equal(statusPage.status, 200);
-  const pendingSources = (await statusPage.text()).match(
+  const statusHtml = (await statusPage.text()).replace(/<!--.*?-->/g, "");
+  const availableSources = statusHtml.match(
+    /<section aria-labelledby="available-title"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(availableSources);
+  const formatCount = new Intl.NumberFormat("es-CO");
+  for (const [path, count, label] of [
+    ["/asistencia", publishedAttendance.records.length, "registros de asistencia a sesiones plenarias"],
+    ["/perfiles", publishedProfiles.records.length, "perfiles minimizados"],
+  ]) {
+    assert.ok(availableSources.includes(`href="${path}">${formatCount.format(count)} ${label}</a>`));
+  }
+  const pendingSources = statusHtml.match(
     /<section aria-labelledby="pending-title"[\s\S]*?<\/section>/,
   )?.[0];
   assert.ok(pendingSources);

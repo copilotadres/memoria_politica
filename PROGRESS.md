@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de cobertura y referencia de rendimiento.** El build clasificó `/estado` como estática y la prueba HTTP comparó sus totales con los 1.440 registros de asistencia y 181 perfiles de los archivos publicados. Pasaron `npm test` (112/112), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`. La ejecución de GitHub Actions del PR #125 registró 7 s para instalar dependencias, 5 s para el build y 2 s para la prueba HTTP. [Job de validación del PR #125](https://github.com/copilotadres/memoria_politica/actions/runs/48933692797/job/150501838946).
+
+- **Cobertura de datos en `/estado` (Fase 4 de `PLAN.md`).** Base: `main` en `9098c99`, con el PR [#125](https://github.com/copilotadres/memoria_politica/pull/125) integrado. La página calcula los totales a partir de las publicaciones de asistencia (`48i3-vuny`) y perfiles (`5pt5-nxdp`) al generar el HTML. Los enlaces a asistencia, perfiles y fuentes se abren bajo demanda, sin precarga automática. Servir los totales no requiere solicitudes adicionales ni consultas a Neon.
+
 - **Verificación de los enlaces desde `/estado`.** La prueba HTTP siguió ambos enlaces desde la sección de integración pendiente y comprobó las fichas, sus enlaces oficiales y los motivos de revisión. Pasaron `npm test` (112/112), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Enlaces a fuentes pendientes desde `/estado` (Fase 4 de `PLAN.md`).** Base: `main` en `64e1a02`, con el PR [#124](https://github.com/copilotadres/memoria_politica/pull/124) integrado. El resumen de integración enlaza las fichas de Divipole y senadores por los identificadores de sus manifiestos locales (`mv2e-prx5` y `sjwx-dr6n`). Los enlaces se abren sin precarga automática y llevan a los motivos de revisión documentados.
@@ -226,7 +230,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/estado`.** Mostrar en el resumen de datos disponibles los totales de registros de asistencia y perfiles. Derivarlos de las publicaciones locales al generar la página estática. La prueba HTTP debe contrastar ambos totales con sus archivos de publicación.
+- **Próximo paso de rendimiento.** Medir la API de asistencia con dos GET consecutivos a una misma URL canónica de una vista previa que ya tenga `DATABASE_URL`. Registrar el estado HTTP, `x-vercel-cache` y los tiempos. Revisar el plan con `EXPLAIN` sin ejecutar la consulta, para comprobar el uso del índice de fecha y representante con el límite predeterminado. Si la vista previa no tiene conexión, registrar ese bloqueo y probar la ruta con Neon simulado. Mantener la validación existente de GitHub Actions y tomar sus tiempos como referencia antes de cambiar cachés de compilación.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
