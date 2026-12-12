@@ -59,6 +59,8 @@ Después, ejecuta `npm run db:seed-attendance` para cargar los registros minimiz
 
 Ejecuta `npm run db:check-attendance` para verificar la conexión y el acceso de lectura a la tabla. El comando consulta como máximo una fila, devuelve solo un estado y termina la solicitud después de 15 segundos. `ready` indica que hay registros, `empty` que la tabla está vacía, y `migration_required` que falta la tabla. `not_configured` indica que falta `DATABASE_URL`, y `database_unavailable` agrupa fallos de conexión, permisos o esquema.
 
+Ejecuta `npm run db:explain-attendance` para comprobar si el plan de PostgreSQL usa el índice compuesto con el límite predeterminado. Usa `DATABASE_URL` y un solo `EXPLAIN` sin ejecutar el SELECT. Devuelve el estado, el límite y si el plan usa el índice, sin imprimir filas ni credenciales.
+
 El endpoint es de lectura; no aplica migraciones ni importa datos automáticamente. La integración con Neon es opcional y no es requisito para generar o servir las páginas estáticas.
 
 El usuario también indicó los nombres `DATOS_GOV_CLAVE_ID` y `DATOS_GOV_CLAVE_SECRETA`; el código no los consume y su servicio/API de destino no está verificado. Están solo como placeholders comentados en `.env.example`; no los configures en Vercel hasta confirmar una integración que los use. Los comandos `npm run data:import-attendance` y `npm run data:import-profiles` actualizan publicaciones estáticas locales cuando el manifiesto está aprobado y el catálogo conserva su licencia, publicador y acceso público. El importador de perfiles solicita exclusivamente nombres, partido/movimiento y circunscripción; no usa Neon ni ejecuta solicitudes por visita.

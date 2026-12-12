@@ -1,5 +1,6 @@
 import {
   ATTENDANCE_QUERY_TIMEOUT_MS,
+  DEFAULT_ATTENDANCE_LIMIT,
   listAttendanceRecords,
   MAX_ATTENDANCE_LIMIT,
 } from "@/app/db/attendance.mjs";
@@ -7,7 +8,7 @@ import {
 export async function GET(request: Request) {
   const { search, searchParams } = new URL(request.url);
   const limits = searchParams.getAll("limit");
-  const limit = limits.length === 0 ? 50 : Number(limits[0]);
+  const limit = limits.length === 0 ? DEFAULT_ATTENDANCE_LIMIT : Number(limits[0]);
 
   if (
     limits.length > 1 ||

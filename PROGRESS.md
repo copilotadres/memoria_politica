@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del diagnóstico.** Pasaron `npm test` (114/114), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`. Con Neon simulado, dos GET locales recibieron HTTP 200 con la cabecera de caché prevista y los límites repetidos devolvieron HTTP 400 sin esa cabecera.
+
+- **Diagnóstico de la API de asistencia (2026-12-12).** Base `8dce632` de `main`, con el PR [#126](https://github.com/copilotadres/memoria_politica/pull/126) integrado. `npm run db:explain-attendance` comparte el SELECT parametrizado de la API y hace un único `EXPLAIN (ANALYZE FALSE)` con límite 50. En la base configurada localmente devolvió `usesOrderIndex: false`. Una consulta de solo lectura al catálogo confirmó que el índice compuesto de la migración `0002` no existe allí. Dos GET consecutivos a la vista previa del PR #126 devolvieron HTTP 302 hacia `vercel.com`, sin `x-vercel-cache`, en 0,485 s y 0,332 s. Estos tiempos corresponden a la redirección. No se aplicaron migraciones.
+
 - **Verificación de cobertura y referencia de rendimiento.** El build clasificó `/estado` como estática y la prueba HTTP comparó sus totales con los 1.440 registros de asistencia y 181 perfiles de los archivos publicados. Pasaron `npm test` (112/112), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`. La ejecución de GitHub Actions del PR #125 registró 7 s para instalar dependencias, 5 s para el build y 2 s para la prueba HTTP. [Job de validación del PR #125](https://github.com/copilotadres/memoria_politica/actions/runs/48933692797/job/150501838946).
 
 - **Cobertura de datos en `/estado` (Fase 4 de `PLAN.md`).** Base: `main` en `9098c99`, con el PR [#125](https://github.com/copilotadres/memoria_politica/pull/125) integrado. La página calcula los totales a partir de las publicaciones de asistencia (`48i3-vuny`) y perfiles (`5pt5-nxdp`) al generar el HTML. Los enlaces a asistencia, perfiles y fuentes se abren bajo demanda, sin precarga automática. Servir los totales no requiere solicitudes adicionales ni consultas a Neon.
@@ -230,7 +234,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso de rendimiento.** Medir la API de asistencia con dos GET consecutivos a una misma URL canónica de una vista previa que ya tenga `DATABASE_URL`. Registrar el estado HTTP, `x-vercel-cache` y los tiempos. Revisar el plan con `EXPLAIN` sin ejecutar la consulta, para comprobar el uso del índice de fecha y representante con el límite predeterminado. Si la vista previa no tiene conexión, registrar ese bloqueo y probar la ruta con Neon simulado. Mantener la validación existente de GitHub Actions y tomar sus tiempos como referencia antes de cambiar cachés de compilación.
+- **Próximo paso de rendimiento.** Confirmar en qué base de Neon se habilitará la API y revisar la migración existente `0002` para ese entorno. Tras aplicarla de forma explícita, repetir `npm run db:explain-attendance` con límite 50 y registrar si PostgreSQL usa el índice. Repetir los dos GET a una vista previa conectada y accesible para medir la caché efectiva de Vercel.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
