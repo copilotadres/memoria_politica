@@ -78,16 +78,28 @@ try {
   assert.equal(sourceMatch.status, 200);
   assert.match(await sourceMatch.text(), /id="asistencia-title"/);
 
-  for (const [id, card, keywords, statusMessage] of [
-    ["mv2e-prx5", "divipole", "registraduria coordenadas", /No se han importado ni publicado filas/],
-    ["sjwx-dr6n", "senadores", "senado comisiones", /No se han importado ni publicado perfiles/],
+  const statusPage = await request("/estado");
+  assert.equal(statusPage.status, 200);
+  const pendingSources = (await statusPage.text()).match(
+    /<section aria-labelledby="pending-title"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(pendingSources);
+
+  for (const [id, card, keywords, linkText, reviewReason, statusMessage] of [
+    ["mv2e-prx5", "divipole", "registraduria coordenadas", "puestos de votación de Divipole",
+      /ocho filas con coordenadas fuera de\s+los rangos geográficos válidos/, /No se han importado ni publicado filas/],
+    ["sjwx-dr6n", "senadores", "senado comisiones", "directorio de senadores",
+      /La revisión de calidad y privacidad no ha sido aprobada/, /No se han importado ni publicado perfiles/],
   ]) {
-    for (const query of [id, keywords]) {
-      const response = await request(`/fuentes?${new URLSearchParams({ q: query })}`);
+    const statusLink = pendingSources.match(new RegExp(`href="([^"]+)">\\s*${linkText}\\s*</a>`))?.[1];
+    assert.equal(statusLink, `/fuentes?q=${id}`);
+    for (const href of [statusLink, `/fuentes?${new URLSearchParams({ q: keywords })}`]) {
+      const response = await request(href);
       assert.equal(response.status, 200);
       const html = (await response.text()).replace(/<!--.*?-->/g, "");
       const sourceCard = html.match(new RegExp(`<section aria-labelledby="${card}-title"[\\s\\S]*?</section>`))?.[0];
-      assert.ok(sourceCard, query);
+      assert.ok(sourceCard, href);
+      assert.match(sourceCard, reviewReason);
       assert.match(sourceCard, statusMessage);
       assert.ok(sourceCard.includes(`href="https://www.datos.gov.co/d/${id}"`));
       assert.ok(sourceCard.includes(`href="https://www.datos.gov.co/resource/${id}.json"`));

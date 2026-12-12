@@ -1,6 +1,8 @@
 import { canonicalMetadata } from "@/app/production-origin";
 import type { Metadata } from "next";
 import Link from "next/link";
+import divipoleSource from "@/data/manifests/mv2e-prx5.json";
+import senatorsSource from "@/data/manifests/sjwx-dr6n.json";
 
 export const metadata: Metadata = {
   ...canonicalMetadata("/estado"),
@@ -80,7 +82,23 @@ export default function StatusPage() {
             Integración de datos
           </h2>
           <p className="mt-3 leading-7 text-slate-700">
-            Los puestos de votación y el directorio de senadores siguen en revisión.
+            Los{" "}
+            <Link
+              href={{ pathname: "/fuentes", query: { q: divipoleSource.id } }}
+              prefetch={false}
+              className="font-semibold text-blue-700 underline underline-offset-4"
+            >
+              puestos de votación de Divipole
+            </Link>{" "}
+            y el{" "}
+            <Link
+              href={{ pathname: "/fuentes", query: { q: senatorsSource.id } }}
+              prefetch={false}
+              className="font-semibold text-blue-700 underline underline-offset-4"
+            >
+              directorio de senadores
+            </Link>{" "}
+            siguen en revisión.
             La consulta general permanece pendiente de aprobación de registros. El
             directorio de perfiles ya publica una adaptación estática minimizada de
             representantes a la Cámara, con fuente, licencia y límites visibles.

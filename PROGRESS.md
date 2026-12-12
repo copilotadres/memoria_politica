@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de los enlaces desde `/estado`.** La prueba HTTP siguió ambos enlaces desde la sección de integración pendiente y comprobó las fichas, sus enlaces oficiales y los motivos de revisión. Pasaron `npm test` (112/112), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Enlaces a fuentes pendientes desde `/estado` (Fase 4 de `PLAN.md`).** Base: `main` en `64e1a02`, con el PR [#124](https://github.com/copilotadres/memoria_politica/pull/124) integrado. El resumen de integración enlaza las fichas de Divipole y senadores por los identificadores de sus manifiestos locales (`mv2e-prx5` y `sjwx-dr6n`). Los enlaces se abren sin precarga automática y llevan a los motivos de revisión documentados.
+
 - **Verificación de las fichas pendientes.** La prueba HTTP encontró cada ficha por identificador y por institución con palabras clave. También verificó sus enlaces oficiales y el aviso de que no se han importado ni publicado registros. Pasaron `npm test` (112/112), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Búsqueda de fichas pendientes por identificador (Fase 4 de `PLAN.md`).** Base: `main` en `a51f178`, con el PR [#123](https://github.com/copilotadres/memoria_politica/pull/123) integrado. `/fuentes` indexa los manifiestos locales de Divipole (`mv2e-prx5`) y senadores (`sjwx-dr6n`) y reutiliza sus títulos y enlaces oficiales. El buscador sigue operando sobre metadatos locales. Las fichas conservan su estado de revisión pendiente.
@@ -222,7 +226,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/estado`.** Enlazar las dos fuentes pendientes desde el resumen de estado a sus fichas en `/fuentes`, usando los identificadores de los manifiestos locales. La prueba HTTP debe seguir ambos enlaces y comprobar que cada destino muestra el motivo de revisión pendiente.
+- **Próximo paso en `/estado`.** Mostrar en el resumen de datos disponibles los totales de registros de asistencia y perfiles. Derivarlos de las publicaciones locales al generar la página estática. La prueba HTTP debe contrastar ambos totales con sus archivos de publicación.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
