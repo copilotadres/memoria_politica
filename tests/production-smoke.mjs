@@ -525,7 +525,23 @@ try {
     const listedHtml = await listed.text();
     checkAttendanceStatusCounts(listedHtml, filteredRows);
     assert.ok(listedHtml.includes(`href="/asistencia/descarga/filtrada?${range.toString().replaceAll("&", "&amp;")}"`));
-    await checkCsv(`/asistencia/descarga/filtrada?${range}`, `asistencia-${sourceId}-filtrada.csv`, filteredRows);
+    const recentRange = new URLSearchParams(range);
+    recentRange.set("sort", "reciente");
+    const newestRows = [...filteredRows].sort((a, b) => b.date.localeCompare(a.date));
+    const newestList = await request(`/asistencia?${recentRange}`);
+    assert.equal(newestList.status, 200);
+    const newestListHtml = await newestList.text();
+    for (const [params, html, expected] of [
+      [range, listedHtml, filteredRows],
+      [recentRange, newestListHtml, newestRows],
+    ]) {
+      const detailPaths = [...html.matchAll(/href="(\/asistencia\/[^/?"]+\/\d{4}-\d{2}-\d{2})\?/g)]
+        .map(([, path]) => path);
+      assert.deepEqual(detailPaths, expected.slice(0, 20).map(({ representative, date }) =>
+        `/asistencia/${slugifyRepresentative(representative)}/${date}`,
+      ));
+      await checkCsv(`/asistencia/descarga/filtrada?${params}`, `asistencia-${sourceId}-filtrada.csv`, expected);
+    }
     await checkCsv(
       `/asistencia/descarga/filtrada?from=${to}`,
       `asistencia-${sourceId}-filtrada.csv`,
