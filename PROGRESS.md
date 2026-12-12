@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del filtro de circunscripción.** Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`. La prueba HTTP verificó los 18 perfiles de Bogotá, la combinación con partido y palabras clave, la recuperación de la página fuera de rango y los errores accesibles.
+
+- **Filtro de circunscripción en `/perfiles` (Fase 4 de `PLAN.md`).** Base: `main` en `40770fb`, con el PR [#119](https://github.com/copilotadres/memoria_politica/pull/119) integrado. El selector ofrece las etiquetas de la publicación local `5pt5-nxdp` y admite combinarlas con partido y palabras clave. La URL, los enlaces de paginación y la recuperación de páginas fuera de rango conservan la selección. Los valores desconocidos o repetidos se anuncian junto al control. La publicación y su procedencia se pueden rastrear desde la ficha de `/perfiles` y `docs/DATA_SOURCES.md`.
+
 - `/perfiles` admite un filtro exacto por partido o movimiento con las etiquetas de la publicación local. Se combina con las palabras clave, se conserva en la paginación y enlaza los errores con el selector correspondiente. La comprobación HTTP verifica el resultado combinado, la selección, la limpieza y los valores desconocidos o repetidos. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - `/perfiles` ofrece saltos a la primera y última página cuando el destino queda a más de un paso. Los enlaces conservan las palabras clave, respetan el límite de paginación y se abren sin precarga automática. La comprobación HTTP verifica los saltos con y sin búsqueda, la página activa y la ausencia de enlaces redundantes en los límites. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
@@ -201,6 +205,8 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 - Validación de la búsqueda: `npm test` 25/25, `npm run lint`, `npm run typecheck`, `npm run build` y `git diff --check` aprobados. `/fuentes` se prerenderiza como HTML estático con resultados dinámicos bajo streaming. `.env` no cambió y esta mejora no necesita variables nuevas.
 
 ## Pendiente
+
+- **Próximo paso en `/perfiles`.** Mostrar los filtros aplicados junto a los resultados y permitir quitar cada uno. Reutilizar el patrón de `/asistencia` y la construcción de URLs del directorio. Se dará por completado cuando la prueba HTTP verifique que quitar un filtro conserva los demás y vuelve a la primera página.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.

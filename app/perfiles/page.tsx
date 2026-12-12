@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     "Directorio estático de representantes a la Cámara con fuente, licencia y adaptación documentadas.",
 };
 
-type SearchParams = Promise<{ q?: string | string[]; party?: string | string[]; page?: string | string[] }>;
+type ProfileFilters = { q: string; party: string; constituency: string };
+type SearchParams = Promise<Partial<Record<keyof ProfileFilters | "page", string | string[]>>>;
 const PAGE_SIZE = 20;
 const MAX_PAGE = Math.floor(5000 / PAGE_SIZE) + 1;
 
@@ -34,23 +35,29 @@ const searchableProfiles = publishedProfiles.records.map((profile) => ({
 }));
 
 const parties = new Set(publishedProfiles.records.map(({ party }) => party));
-const partyOptions = [...parties].sort(new Intl.Collator("es-CO").compare);
+const constituencies = new Set(publishedProfiles.records.map(({ constituency }) => constituency));
+const compareLabels = new Intl.Collator("es-CO").compare;
+const partyOptions = [...parties].sort(compareLabels);
+const constituencyOptions = [...constituencies].sort(compareLabels);
 
-function findMatchingProfiles(query: string, party: string) {
-  const searchTerms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-  if (!party && searchTerms.length === 0) return publishedProfiles.records;
+function findMatchingProfiles({ q, party, constituency }: ProfileFilters) {
+  const searchTerms = normalizeSearchText(q).split(/\s+/).filter(Boolean);
+  if (!party && !constituency && searchTerms.length === 0) return publishedProfiles.records;
 
   return searchableProfiles
     .filter(({ profile, searchText }) =>
-      (!party || profile.party === party) && searchTerms.every((term) => searchText.includes(term)),
+      (!party || profile.party === party) &&
+      (!constituency || profile.constituency === constituency) &&
+      searchTerms.every((term) => searchText.includes(term)),
     )
     .map(({ profile }) => profile);
 }
 
-function buildProfilesHref(query: string, party: string, page: number) {
+function buildProfilesHref({ q, party, constituency }: ProfileFilters, page: number) {
   const search = new URLSearchParams();
-  if (query) search.set("q", query);
+  if (q) search.set("q", q);
   if (party) search.set("party", party);
+  if (constituency) search.set("constituency", constituency);
   if (page > 1) search.set("page", String(page));
   const suffix = search.toString();
   return suffix ? `/perfiles?${suffix}` : "/perfiles";
@@ -170,7 +177,9 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
   const rawQuery = getSingleValue(params.q).trim();
   const query = rawQuery.slice(0, 120);
   const party = getSingleValue(params.party);
+  const constituency = getSingleValue(params.constituency);
   const unavailableParty = party !== "" && !parties.has(party);
+  const unavailableConstituency = constituency !== "" && !constituencies.has(constituency);
   const rawPage = getSingleValue(params.page);
   const invalidPage =
     rawPage !== "" &&
@@ -179,20 +188,28 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
       Number(rawPage) < 1 ||
       Number(rawPage) > MAX_PAGE);
   const page = rawPage === "" || invalidPage ? 1 : Number(rawPage);
-  const repeatedParameter = Array.isArray(params.q) || Array.isArray(params.party) || Array.isArray(params.page);
-  const invalidQuery = repeatedParameter ? Array.isArray(params.q) : rawQuery.length > 120;
-  const invalidParty = repeatedParameter ? Array.isArray(params.party) : !invalidQuery && unavailableParty;
-  const filterError = repeatedParameter
-    ? "Usa un solo valor para cada filtro."
+  const filterNames = ["q", "party", "constituency", "page"] as const;
+  const repeatedFilters = filterNames.filter((name) => Array.isArray(params[name]));
+  const filterError = repeatedFilters.length > 0
+    ? { message: "Usa un solo valor para cada filtro.", fields: repeatedFilters }
     : rawQuery.length > 120
-      ? "La búsqueda admite hasta 120 caracteres."
+      ? { message: "La búsqueda admite hasta 120 caracteres.", fields: ["q"] }
       : unavailableParty
-        ? "El partido o movimiento seleccionado no está disponible."
-        : invalidPage
-          ? `La página debe ser un entero entre 1 y ${MAX_PAGE}.`
-          : undefined;
+        ? { message: "El partido o movimiento seleccionado no está disponible.", fields: ["party"] }
+        : unavailableConstituency
+          ? { message: "La circunscripción seleccionada no está disponible.", fields: ["constituency"] }
+          : invalidPage
+            ? { message: `La página debe ser un entero entre 1 y ${MAX_PAGE}.`, fields: ["page"] }
+            : undefined;
 
-  const matchingProfiles = filterError ? [] : findMatchingProfiles(query, party);
+  function errorAttributes(field: keyof ProfileFilters) {
+    return filterError?.fields.includes(field)
+      ? { "aria-invalid": true, "aria-describedby": "profile-filter-error" }
+      : undefined;
+  }
+
+  const filters = { q: query, party, constituency };
+  const matchingProfiles = filterError ? [] : findMatchingProfiles(filters);
   const total = matchingProfiles.length;
   const offset = (page - 1) * PAGE_SIZE;
   const items = matchingProfiles.slice(offset, offset + PAGE_SIZE);
@@ -205,7 +222,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
   return (
     <>
       <form
-        key={JSON.stringify([query, party])}
+        key={JSON.stringify(filters)}
         action="/perfiles"
         method="get"
         role="search"
@@ -222,8 +239,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
           maxLength={120}
           autoComplete="off"
           defaultValue={query}
-          aria-invalid={invalidQuery || undefined}
-          aria-describedby={invalidQuery ? "profile-filter-error" : undefined}
+          {...errorAttributes("q")}
           className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
         />
         <label htmlFor="profile-party" className="mt-4 block font-semibold text-slate-950">
@@ -233,12 +249,26 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
           id="profile-party"
           name="party"
           defaultValue={unavailableParty ? "" : party}
-          aria-invalid={invalidParty || undefined}
-          aria-describedby={invalidParty ? "profile-filter-error" : undefined}
+          {...errorAttributes("party")}
           className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
         >
           <option value="">Todos los partidos y movimientos</option>
           {partyOptions.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+        <label htmlFor="profile-constituency" className="mt-4 block font-semibold text-slate-950">
+          Circunscripción
+        </label>
+        <select
+          id="profile-constituency"
+          name="constituency"
+          defaultValue={unavailableConstituency ? "" : constituency}
+          {...errorAttributes("constituency")}
+          className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
+        >
+          <option value="">Todas las circunscripciones</option>
+          {constituencyOptions.map((option) => (
             <option key={option} value={option}>{option}</option>
           ))}
         </select>
@@ -248,12 +278,12 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
         >
           Buscar perfiles
         </button>
-        {(query || party || filterError) && (
+        {(query || party || constituency || filterError) && (
           <Link
             className="ml-4 font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4"
             href="/perfiles"
           >
-            {party || filterError ? "Limpiar filtros" : "Limpiar búsqueda"}
+            {party || constituency || filterError ? "Limpiar filtros" : "Limpiar búsqueda"}
           </Link>
         )}
       </form>
@@ -264,7 +294,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
           role="alert"
           className="mt-6 max-w-3xl rounded-lg border border-red-200 bg-red-50 p-4 text-red-950"
         >
-          {filterError}
+          {filterError.message}
         </p>
       )}
 
@@ -322,7 +352,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
             <Link
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
-              href={buildProfilesHref(query, party, 1)}
+              href={buildProfilesHref(filters, 1)}
             >
               Primera página
             </Link>
@@ -332,8 +362,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
               href={buildProfilesHref(
-                query,
-                party,
+                filters,
                 pageOutOfRange ? lastAvailablePage : page - 1,
               )}
             >
@@ -349,7 +378,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
             <Link
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
-              href={buildProfilesHref(query, party, page + 1)}
+              href={buildProfilesHref(filters, page + 1)}
             >
               Página siguiente
             </Link>
@@ -358,7 +387,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
             <Link
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
-              href={buildProfilesHref(query, party, lastAvailablePage)}
+              href={buildProfilesHref(filters, lastAvailablePage)}
             >
               Última página
             </Link>

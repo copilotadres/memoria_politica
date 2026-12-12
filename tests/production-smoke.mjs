@@ -191,6 +191,35 @@ try {
   assert.equal(singleProfileMatch.status, 200);
   assert.match(await singleProfileMatch.text(), /1 perfil público\./);
 
+  const bogotaSearch = new URLSearchParams({ constituency: "BOGOTÁ" });
+  const bogotaProfiles = await request(`/perfiles?${bogotaSearch}`);
+  assert.equal(bogotaProfiles.status, 200);
+  const bogotaHtml = (await bogotaProfiles.text()).replace(/<!--.*?-->/g, "");
+  assert.match(bogotaHtml, /18 perfiles públicos\./);
+  assert.match(bogotaHtml, /<option[^>]*selected=""[^>]*>BOGOTÁ<\/option>/);
+  assert.doesNotMatch(bogotaHtml, /Aída Marina Quilcué Vivas/);
+
+  const combinedFilters = new URLSearchParams(partyFilter);
+  combinedFilters.set("constituency", "BOGOTÁ");
+  const expectedCombinedCount = publishedProfiles.records.filter(
+    ({ party, constituency }) => party === combinedFilters.get("party") && constituency === "BOGOTÁ",
+  ).length;
+  const combinedProfiles = await request(`/perfiles?${combinedFilters}&page=2`);
+  assert.equal(combinedProfiles.status, 200);
+  const combinedHtml = await combinedProfiles.text();
+  assert.ok(combinedHtml.includes(`hay ${expectedCombinedCount} perfiles en total.`));
+  assert.ok(combinedHtml.includes(`href="/perfiles?${combinedFilters.toString().replaceAll("&", "&amp;")}">Última página disponible</a>`));
+
+  for (const params of ["constituency=inexistente", "constituency=uno&constituency=dos"]) {
+    const invalidConstituency = await request(`/perfiles?${params}`);
+    assert.equal(invalidConstituency.status, 200);
+    const html = await invalidConstituency.text();
+    const control = html.match(/<select[^>]*id="profile-constituency"[^>]*>/)?.[0];
+    assert.ok(control?.includes('aria-invalid="true"'));
+    assert.ok(control?.includes('aria-describedby="profile-filter-error"'));
+    assert.doesNotMatch(html, /Aída Marina Quilcué Vivas/);
+  }
+
   const sampleProfile = publishedProfiles.records[0];
   const reorderedKeywords = new URLSearchParams({
     q: `${sampleProfile.party.split(/\s+/)[0]} ${sampleProfile.name.split(/\s+/).slice(-1)[0]}`,
