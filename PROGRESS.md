@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del CSV de sesión.** La prueba HTTP siguió el enlace estático desde la segunda página de un intervalo de una sesión con orden reciente y comparó el archivo con los registros publicados. Confirmó la descarga dinámica para intervalos de varias sesiones y para una sesión con filtro de estado. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **CSV estático para intervalos de una sesión.** Base `611158c` de `main`, con el PR [#132](https://github.com/copilotadres/memoria_politica/pull/132) integrado. El resultado de la búsqueda identifica una sesión completa mediante el grupo del índice local. Si el intervalo contiene una sola sesión y no hay filtros sobre sus registros, el listado enlaza al CSV generado durante el build. La selección también reutiliza el grupo y sus conteos por estado.
+
 - **Verificación de los intervalos.** La prueba HTTP comparó los primeros 20 detalles del listado y el CSV completo de un intervalo de dos sesiones en ambos modos de ordenación. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Búsqueda por intervalos de asistencia.** Base `172e3ca` de `main`, con el PR [#131](https://github.com/copilotadres/memoria_politica/pull/131) integrado. El listado y el CSV seleccionan las fechas del intervalo en el índice local por sesión antes de aplicar los demás filtros. Con `48i3-vuny`, esos filtros reciben 180 candidatos en un intervalo de una sesión y 360 en uno de dos, frente a los 1.440 registros que se recorrían antes para evaluar el intervalo. Si las fechas de una publicación aparecen intercaladas, el modo de publicación conserva ese orden mediante un recorrido directo.
@@ -253,7 +257,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en asistencia.** Reutilizar el CSV estático cuando un intervalo sin otros filtros contiene exactamente una sesión publicada. Verificar por HTTP que el enlace apunta al mismo archivo de sesión y que un intervalo de varias sesiones o un filtro adicional conserva la descarga de coincidencias.
+- **Próximo paso en asistencia.** Evaluar si los intervalos de varias sesiones sin filtros sobre registros pueden sumar los conteos por estado precalculados de esas sesiones. Comparar el trabajo con el recuento por fila y verificar por HTTP los totales y los enlaces por estado.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.

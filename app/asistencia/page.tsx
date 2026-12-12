@@ -113,7 +113,7 @@ async function AttendanceDirectory({
 }: {
   searchParams: SearchParams;
 }) {
-  const { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records } =
+  const { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records, wholeSessionDate } =
     searchAttendance(await searchParams);
   const pageCount = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
   const pageOutOfRange = records.length > 0 && requestedPage > pageCount;
@@ -148,10 +148,8 @@ async function AttendanceDirectory({
 
   const firstPageQuery = resultsQuery(1);
   const returnQuery = page === 1 ? firstPageQuery : resultsQuery(page);
-  // Ordering by date keeps the publication order within a single session.
-  const wholeSession = date && activeFilters.every(({ key }) => key === "date" || key === "sort");
-  const download = wholeSession
-    ? { href: `/asistencia/descarga/${date}`, label: "Descargar sesión completa (CSV)" }
+  const download = wholeSessionDate
+    ? { href: `/asistencia/descarga/${wholeSessionDate}`, label: "Descargar sesión completa (CSV)" }
     : firstPageQuery
       ? { href: `/asistencia/descarga/filtrada?${firstPageQuery}`, label: "Descargar resultados filtrados (CSV)" }
       : { href: "/asistencia/descarga", label: "Descargar todos los registros (CSV)" };

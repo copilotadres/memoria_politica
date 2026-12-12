@@ -81,14 +81,16 @@ function selectCandidates(date: string, from: string, to: string, newestFirst: b
   const orderedRecords = newestFirst ? newestAttendance : searchableAttendance;
   if (!from && !to) return orderedRecords;
 
+  const dates = newestFirst ? newestDates : publicationDates;
+  const matchingDates = dates.filter(inRange);
+  if (matchingDates.length === 1) return attendanceByDate.get(matchingDates[0]) ?? [];
+  if (matchingDates.length === dates.length) return orderedRecords;
+
   // Older publications may have dates interleaved in their original order.
   if (!newestFirst && !publicationIsChronological) {
     return orderedRecords.filter(({ record }) => inRange(record.date));
   }
 
-  const dates = newestFirst ? newestDates : publicationDates;
-  const matchingDates = dates.filter(inRange);
-  if (matchingDates.length === dates.length) return orderedRecords;
   return matchingDates.flatMap((value) => attendanceByDate.get(value) ?? []);
 }
 
@@ -170,5 +172,8 @@ export function searchAttendance(params: AttendanceSearchParams) {
     (!party || record.party === party) &&
     terms.every((term) => searchable.includes(term)),
   );
-  return { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records };
+  const firstDate = candidates[0]?.record.date;
+  const wholeSessionDate = !query && !hasAdditionalFilters && firstDate &&
+    candidates === attendanceByDate.get(firstDate) ? firstDate : undefined;
+  return { query, status, date, from, to, department, party, sort, pageValue, requestedPage, validDate, filterError, records, wholeSessionDate };
 }
