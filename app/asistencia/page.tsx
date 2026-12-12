@@ -150,9 +150,11 @@ async function AttendanceDirectory({
   const returnQuery = page === 1 ? firstPageQuery : resultsQuery(page);
   // Ordering by date keeps the publication order within a single session.
   const wholeSession = date && activeFilters.every(({ key }) => key === "date" || key === "sort");
-  const downloadHref = wholeSession
-    ? `/asistencia/descarga/${date}`
-    : `/asistencia/descarga/filtrada?${firstPageQuery}`;
+  const download = wholeSession
+    ? { href: `/asistencia/descarga/${date}`, label: "Descargar sesión completa (CSV)" }
+    : firstPageQuery
+      ? { href: `/asistencia/descarga/filtrada?${firstPageQuery}`, label: "Descargar resultados filtrados (CSV)" }
+      : { href: "/asistencia/descarga", label: "Descargar todos los registros (CSV)" };
   const statusCounts = status ? undefined : attendanceStatusCounts(records);
 
   function errorAttributes(field: keyof AttendanceSearchParams) {
@@ -351,13 +353,13 @@ async function AttendanceDirectory({
               ? `Mostrando ${start + 1}–${start + visibleRecords.length} de ${records.length} registros.`
               : "0 registros de asistencia."}
           </p>
-          {activeFilters.length > 0 && records.length > 0 && (
+          {records.length > 0 && (
             <a
-              href={downloadHref}
+              href={download.href}
               download
               className="mt-3 inline-block text-sm font-semibold text-blue-700 underline underline-offset-4"
             >
-              {wholeSession ? "Descargar sesión completa (CSV)" : "Descargar resultados filtrados (CSV)"}
+              {download.label}
             </a>
           )}
           {statusCounts && statusCounts.size > 0 && (

@@ -59,6 +59,15 @@ try {
   const attendanceDirectoryHtml = await attendanceDirectory.text();
   assert.ok(attendanceDirectoryHtml.includes('href="/perfiles"'));
   assert.ok(attendanceDirectoryHtml.includes('href="/fuentes?q=48i3-vuny"'));
+  const fullDownloadLink = /href="([^"]+)"[^>]*>Descargar todos los registros \(CSV\)<\/a>/;
+  const fullDownloadHref = attendanceDirectoryHtml.match(fullDownloadLink)?.[1];
+  assert.equal(fullDownloadHref, "/asistencia/descarga");
+
+  const secondAttendancePage = await request("/asistencia?page=2");
+  assert.equal(secondAttendancePage.status, 200);
+  const secondAttendanceHtml = (await secondAttendancePage.text()).replace(/<!--.*?-->/g, "");
+  assert.match(secondAttendanceHtml, /<span aria-current="page">Página 2 de \d+<\/span>/);
+  assert.equal(secondAttendanceHtml.match(fullDownloadLink)?.[1], fullDownloadHref);
 
   function checkAttendanceStatusCounts(html, records) {
     const summary = html.match(/<section aria-labelledby="attendance-status-counts"[\s\S]*?<\/section>/)?.[0];
@@ -418,7 +427,7 @@ try {
   }
 
   const { sourceId, records } = publishedAttendance;
-  await checkCsv("/asistencia/descarga", `asistencia-${sourceId}.csv`, records);
+  await checkCsv(fullDownloadHref, `asistencia-${sourceId}.csv`, records);
 
   const jsonPath = "/asistencia/datos.json";
   if (records.length > 0) assert.ok(summaryHtml.includes(`href="${jsonPath}"`));
