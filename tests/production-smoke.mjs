@@ -141,6 +141,7 @@ try {
   assert.match(profilesHtml, /5pt5-nxdp/);
   assert.match(profilesHtml, /2026-11-11/);
   assert.match(profilesHtml, /CC BY-SA 4\.0/);
+  assert.doesNotMatch(profilesHtml, /id="profile-active-filters"/);
   const normalizedProfilesHtml = profilesHtml.replace(/<!--.*?-->/g, "");
   assert.match(normalizedProfilesHtml, /<span aria-current="page">\s*Página 1 de 10\s*<\/span>/);
   assert.match(normalizedProfilesHtml, /href="\/perfiles\?page=10">\s*Última página\s*<\/a>/);
@@ -210,6 +211,24 @@ try {
   assert.ok(combinedHtml.includes(`hay ${expectedCombinedCount} perfiles en total.`));
   assert.ok(combinedHtml.includes(`href="/perfiles?${combinedFilters.toString().replaceAll("&", "&amp;")}">Última página disponible</a>`));
 
+  const activeProfileFilters = combinedHtml.match(
+    /<section aria-labelledby="profile-active-filters"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(activeProfileFilters);
+  const removalLinks = [...activeProfileFilters.matchAll(/<a[^>]*href="([^"]+)"[^>]*>/g)]
+    .map(([, href]) => href.replaceAll("&amp;", "&"));
+  assert.deepEqual(removalLinks, ["q", "party", "constituency"].map((field) => {
+    const remainingFilters = new URLSearchParams(combinedFilters);
+    remainingFilters.delete(field);
+    return `/perfiles?${remainingFilters}`;
+  }));
+  assert.equal([...activeProfileFilters.matchAll(/<span class="sr-only">Quitar <\/span>/g)].length, 3);
+  const withoutConstituency = await request(removalLinks[2]);
+  assert.equal(withoutConstituency.status, 200);
+  const withoutConstituencyHtml = (await withoutConstituency.text()).replace(/<!--.*?-->/g, "");
+  assert.match(withoutConstituencyHtml, /<span aria-current="page">\s*Página 1 de 2\s*<\/span>/);
+  assert.match(withoutConstituencyHtml, /33 perfiles públicos\./);
+
   for (const params of ["constituency=inexistente", "constituency=uno&constituency=dos"]) {
     const invalidConstituency = await request(`/perfiles?${params}`);
     assert.equal(invalidConstituency.status, 200);
@@ -217,6 +236,7 @@ try {
     const control = html.match(/<select[^>]*id="profile-constituency"[^>]*>/)?.[0];
     assert.ok(control?.includes('aria-invalid="true"'));
     assert.ok(control?.includes('aria-describedby="profile-filter-error"'));
+    assert.doesNotMatch(html, /id="profile-active-filters"/);
     assert.doesNotMatch(html, /Aída Marina Quilcué Vivas/);
   }
 

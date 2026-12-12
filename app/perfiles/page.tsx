@@ -209,6 +209,13 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
   }
 
   const filters = { q: query, party, constituency };
+  const filterLabels = {
+    q: "Palabras clave",
+    party: "Partido o movimiento",
+    constituency: "Circunscripción",
+  } satisfies Record<keyof ProfileFilters, string>;
+  const activeFilters = (Object.keys(filters) as (keyof ProfileFilters)[])
+    .filter((field) => filters[field] !== "");
   const matchingProfiles = filterError ? [] : findMatchingProfiles(filters);
   const total = matchingProfiles.length;
   const offset = (page - 1) * PAGE_SIZE;
@@ -296,6 +303,29 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
         >
           {filterError.message}
         </p>
+      )}
+
+      {!filterError && activeFilters.length > 0 && (
+        <section aria-labelledby="profile-active-filters" className="mt-6 max-w-3xl">
+          <h2 id="profile-active-filters" className="text-sm font-semibold text-slate-950">
+            Filtros aplicados
+          </h2>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {activeFilters.map((field) => (
+              <li key={field} className="max-w-full">
+                <Link
+                  href={buildProfilesHref({ ...filters, [field]: "" }, 1)}
+                  prefetch={false}
+                  className="inline-flex max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-slate-100"
+                >
+                  <span className="sr-only">Quitar </span>
+                  <span className="min-w-0 break-all">{filterLabels[field]} · {filters[field]}</span>
+                  <span aria-hidden="true">×</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {!filterError && (
