@@ -148,6 +148,11 @@ async function AttendanceDirectory({
 
   const firstPageQuery = resultsQuery(1);
   const returnQuery = page === 1 ? firstPageQuery : resultsQuery(page);
+  // Ordering by date keeps the publication order within a single session.
+  const wholeSession = date && activeFilters.every(({ key }) => key === "date" || key === "sort");
+  const downloadHref = wholeSession
+    ? `/asistencia/descarga/${date}`
+    : `/asistencia/descarga/filtrada?${firstPageQuery}`;
   const statusCounts = status ? undefined : attendanceStatusCounts(records);
 
   function errorAttributes(field: keyof AttendanceSearchParams) {
@@ -348,11 +353,11 @@ async function AttendanceDirectory({
           </p>
           {activeFilters.length > 0 && records.length > 0 && (
             <a
-              href={`/asistencia/descarga/filtrada?${firstPageQuery}`}
+              href={downloadHref}
               download
               className="mt-3 inline-block text-sm font-semibold text-blue-700 underline underline-offset-4"
             >
-              Descargar resultados filtrados (CSV)
+              {wholeSession ? "Descargar sesión completa (CSV)" : "Descargar resultados filtrados (CSV)"}
             </a>
           )}
           {statusCounts && statusCounts.size > 0 && (

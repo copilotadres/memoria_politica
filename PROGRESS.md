@@ -6,6 +6,9 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Descarga estática desde el listado de asistencia.** Base `31a9c44` de `main`, con el PR [#128](https://github.com/copilotadres/memoria_politica/pull/128) integrado. Cuando la fecha seleccionada abarca una sesión completa, el listado enlaza su CSV generado durante el build. Esto vale también al paginar o cambiar el orden por fecha. La descarga sirve los mismos registros sin ejecutar la ruta dinámica, que sigue disponible para resultados con filtros adicionales.
+- **Verificación de la descarga.** La prueba HTTP comprobó el enlace al CSV de sesión con fecha exacta, orden reciente y paginación, y verificó las descargas con criterios adicionales. Pasaron `npm test` (117/117), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
 - **Verificación del estado del índice.** Neon simulado cubrió índice ausente, inutilizable y disponible, tanto elegido como descartado en el plan. Las pruebas comprobaron una sola solicitud, una transacción de solo lectura y el mismo SELECT parametrizado de la API. Pasaron `npm test` (117/117), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Estado del índice de asistencia (2026-12-12).** Base `cf454e9` de `main`, con el PR [#127](https://github.com/copilotadres/memoria_politica/pull/127) integrado. `npm run db:explain-attendance` distingue si falta el índice de la migración `0002`, si PostgreSQL lo considera inutilizable o si está disponible. También informa si el plan lo elige. La comprobación del catálogo y `EXPLAIN` viajan en una sola solicitud de solo lectura. En la conexión local, con límite 50, devolvió `orderIndexStatus: missing` y `usesOrderIndex: false`. No se aplicó la migración.
@@ -238,7 +241,8 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso de rendimiento.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` allí antes y después. Registrar `orderIndexStatus` y `usesOrderIndex` con el límite 50. Medir después dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
+- **Próximo paso en asistencia.** Ofrecer desde el listado sin filtros el enlace al CSV completo ya generado durante el build. Verificar por HTTP que paginar conserva el destino y que los filtros combinados siguen enlazando solo sus coincidencias.
+- **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
