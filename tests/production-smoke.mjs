@@ -163,6 +163,29 @@ try {
   assert.match(lastFilteredProfilesHtml, /href="\/perfiles\?q=pacto">\s*Primera página\s*<\/a>/);
   assert.doesNotMatch(lastFilteredProfilesHtml, /(?:Página siguiente|Última página)\s*<\/a>/);
 
+  const partyFilter = new URLSearchParams({ q: "pacto", party: "Partido Pacto Histórico" });
+  const partyProfiles = await request(`/perfiles?${partyFilter}`);
+  assert.equal(partyProfiles.status, 200);
+  const partyProfilesHtml = (await partyProfiles.text()).replace(/<!--.*?-->/g, "");
+  assert.match(partyProfilesHtml, /33 perfiles públicos\./);
+  assert.match(partyProfilesHtml, /<option[^>]*selected=""[^>]*>Partido Pacto Histórico<\/option>/);
+  assert.ok(partyProfilesHtml.includes(`href="/perfiles?${partyFilter.toString().replaceAll("&", "&amp;")}&amp;page=2"`));
+  assert.match(partyProfilesHtml, /href="\/perfiles">Limpiar filtros<\/a>/);
+
+  const noPartyMatch = await request(`/perfiles?${new URLSearchParams({ party: "Partido Pacto Histórico", q: "quilcue inexistente" })}`);
+  assert.equal(noPartyMatch.status, 200);
+  assert.match(await noPartyMatch.text(), /No hay perfiles que coincidan/);
+
+  for (const params of ["party=inexistente", "party=uno&party=dos"]) {
+    const invalidParty = await request(`/perfiles?${params}`);
+    assert.equal(invalidParty.status, 200);
+    const invalidPartyHtml = await invalidParty.text();
+    const partyControl = invalidPartyHtml.match(/<select[^>]*id="profile-party"[^>]*>/)?.[0];
+    assert.ok(partyControl?.includes('aria-invalid="true"'));
+    assert.ok(partyControl?.includes('aria-describedby="profile-filter-error"'));
+    assert.doesNotMatch(invalidPartyHtml, /Aída Marina Quilcué Vivas/);
+  }
+
   const profileSearch = new URLSearchParams({ q: "aida marina quilcue vivas" });
   const singleProfileMatch = await request(`/perfiles?${profileSearch}`);
   assert.equal(singleProfileMatch.status, 200);

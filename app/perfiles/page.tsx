@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Directorio estático de representantes a la Cámara con fuente, licencia y adaptación documentadas.",
 };
 
-type SearchParams = Promise<{ q?: string | string[]; page?: string | string[] }>;
+type SearchParams = Promise<{ q?: string | string[]; party?: string | string[]; page?: string | string[] }>;
 const PAGE_SIZE = 20;
 const MAX_PAGE = Math.floor(5000 / PAGE_SIZE) + 1;
 
@@ -33,18 +33,24 @@ const searchableProfiles = publishedProfiles.records.map((profile) => ({
   ),
 }));
 
-function findMatchingProfiles(query: string) {
+const parties = new Set(publishedProfiles.records.map(({ party }) => party));
+const partyOptions = [...parties].sort(new Intl.Collator("es-CO").compare);
+
+function findMatchingProfiles(query: string, party: string) {
   const searchTerms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-  if (searchTerms.length === 0) return publishedProfiles.records;
+  if (!party && searchTerms.length === 0) return publishedProfiles.records;
 
   return searchableProfiles
-    .filter(({ searchText }) => searchTerms.every((term) => searchText.includes(term)))
+    .filter(({ profile, searchText }) =>
+      (!party || profile.party === party) && searchTerms.every((term) => searchText.includes(term)),
+    )
     .map(({ profile }) => profile);
 }
 
-function buildProfilesHref(query: string, page: number) {
+function buildProfilesHref(query: string, party: string, page: number) {
   const search = new URLSearchParams();
   if (query) search.set("q", query);
+  if (party) search.set("party", party);
   if (page > 1) search.set("page", String(page));
   const suffix = search.toString();
   return suffix ? `/perfiles?${suffix}` : "/perfiles";
@@ -163,6 +169,8 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
   const params = await searchParams;
   const rawQuery = getSingleValue(params.q).trim();
   const query = rawQuery.slice(0, 120);
+  const party = getSingleValue(params.party);
+  const unavailableParty = party !== "" && !parties.has(party);
   const rawPage = getSingleValue(params.page);
   const invalidPage =
     rawPage !== "" &&
@@ -171,17 +179,20 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
       Number(rawPage) < 1 ||
       Number(rawPage) > MAX_PAGE);
   const page = rawPage === "" || invalidPage ? 1 : Number(rawPage);
-  const repeatedParameter = Array.isArray(params.q) || Array.isArray(params.page);
-  const invalidQuery = Array.isArray(params.q) || rawQuery.length > 120;
+  const repeatedParameter = Array.isArray(params.q) || Array.isArray(params.party) || Array.isArray(params.page);
+  const invalidQuery = repeatedParameter ? Array.isArray(params.q) : rawQuery.length > 120;
+  const invalidParty = repeatedParameter ? Array.isArray(params.party) : !invalidQuery && unavailableParty;
   const filterError = repeatedParameter
     ? "Usa un solo valor para cada filtro."
     : rawQuery.length > 120
       ? "La búsqueda admite hasta 120 caracteres."
-      : invalidPage
-        ? `La página debe ser un entero entre 1 y ${MAX_PAGE}.`
-        : undefined;
+      : unavailableParty
+        ? "El partido o movimiento seleccionado no está disponible."
+        : invalidPage
+          ? `La página debe ser un entero entre 1 y ${MAX_PAGE}.`
+          : undefined;
 
-  const matchingProfiles = filterError ? [] : findMatchingProfiles(query);
+  const matchingProfiles = filterError ? [] : findMatchingProfiles(query, party);
   const total = matchingProfiles.length;
   const offset = (page - 1) * PAGE_SIZE;
   const items = matchingProfiles.slice(offset, offset + PAGE_SIZE);
@@ -194,6 +205,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
   return (
     <>
       <form
+        key={JSON.stringify([query, party])}
         action="/perfiles"
         method="get"
         role="search"
@@ -214,18 +226,34 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
           aria-describedby={invalidQuery ? "profile-filter-error" : undefined}
           className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
         />
+        <label htmlFor="profile-party" className="mt-4 block font-semibold text-slate-950">
+          Partido o movimiento
+        </label>
+        <select
+          id="profile-party"
+          name="party"
+          defaultValue={unavailableParty ? "" : party}
+          aria-invalid={invalidParty || undefined}
+          aria-describedby={invalidParty ? "profile-filter-error" : undefined}
+          className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-950"
+        >
+          <option value="">Todos los partidos y movimientos</option>
+          {partyOptions.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
         <button
           type="submit"
           className="site-button mt-4"
         >
           Buscar perfiles
         </button>
-        {(query || filterError) && (
+        {(query || party || filterError) && (
           <Link
             className="ml-4 font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4"
             href="/perfiles"
           >
-            {filterError ? "Limpiar filtros" : "Limpiar búsqueda"}
+            {party || filterError ? "Limpiar filtros" : "Limpiar búsqueda"}
           </Link>
         )}
       </form>
@@ -294,7 +322,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
             <Link
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
-              href={buildProfilesHref(query, 1)}
+              href={buildProfilesHref(query, party, 1)}
             >
               Primera página
             </Link>
@@ -305,6 +333,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
               className="font-semibold text-blue-700 underline underline-offset-4"
               href={buildProfilesHref(
                 query,
+                party,
                 pageOutOfRange ? lastAvailablePage : page - 1,
               )}
             >
@@ -320,7 +349,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
             <Link
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
-              href={buildProfilesHref(query, page + 1)}
+              href={buildProfilesHref(query, party, page + 1)}
             >
               Página siguiente
             </Link>
@@ -329,7 +358,7 @@ async function PublishedProfiles({ searchParams }: { searchParams: SearchParams 
             <Link
               prefetch={false}
               className="font-semibold text-blue-700 underline underline-offset-4"
-              href={buildProfilesHref(query, lastAvailablePage)}
+              href={buildProfilesHref(query, party, lastAvailablePage)}
             >
               Última página
             </Link>
