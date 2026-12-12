@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de los filtros aplicados.** La prueba HTTP comprobó los tres enlaces de retiro desde una URL con página 2 y siguió el de circunscripción hasta la página 1 con los demás criterios. También verificó que el resumen se omite con filtros inválidos o vacíos. Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Filtros aplicados en `/perfiles` (Fase 4 de `PLAN.md`).** Base: `main` en `f7716c1`, con el PR [#120](https://github.com/copilotadres/memoria_politica/pull/120) integrado. Junto a los resultados aparecen las palabras clave, el partido y la circunscripción activos. Los enlaces reutilizan el patrón de asistencia y la URL del directorio para quitar un criterio y regresar a la primera página con los demás. La publicación local `5pt5-nxdp` sigue siendo la fuente de las etiquetas.
+
 - **Verificación del filtro de circunscripción.** Pasaron `npm test` (110/110), `npm run lint`, `npm run build`, `npm run typecheck`, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`. La prueba HTTP verificó los 18 perfiles de Bogotá, la combinación con partido y palabras clave, la recuperación de la página fuera de rango y los errores accesibles.
 
 - **Filtro de circunscripción en `/perfiles` (Fase 4 de `PLAN.md`).** Base: `main` en `40770fb`, con el PR [#119](https://github.com/copilotadres/memoria_politica/pull/119) integrado. El selector ofrece las etiquetas de la publicación local `5pt5-nxdp` y admite combinarlas con partido y palabras clave. La URL, los enlaces de paginación y la recuperación de páginas fuera de rango conservan la selección. Los valores desconocidos o repetidos se anuncian junto al control. La publicación y su procedencia se pueden rastrear desde la ficha de `/perfiles` y `docs/DATA_SOURCES.md`.
@@ -206,7 +210,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/perfiles`.** Mostrar los filtros aplicados junto a los resultados y permitir quitar cada uno. Reutilizar el patrón de `/asistencia` y la construcción de URLs del directorio. Se dará por completado cuando la prueba HTTP verifique que quitar un filtro conserva los demás y vuelve a la primera página.
+- **Próximo paso en `/perfiles`.** Añadir en la sección de procedencia un enlace a la ficha interna del conjunto en `/fuentes`, a partir del identificador de la publicación local. La prueba HTTP debe seguir el enlace y verificar que aparece la ficha de representantes con su enlace de vuelta al directorio.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.
