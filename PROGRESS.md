@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación del orden reciente.** La prueba HTTP comparó los primeros 20 detalles del listado y el CSV completo en orden reciente con la publicación de referencia. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Orden reciente de asistencia por grupos de sesión.** Base `d3e2447` de `main`, con el PR [#134](https://github.com/copilotadres/memoria_politica/pull/134) integrado. El listado y el CSV concatenan los grupos locales en el orden descendente de las ocho fechas del índice. Una comprobación con la publicación `48i3-vuny` confirmó el mismo orden para los 1.440 registros y contó 1.608 comparaciones del ordenamiento anterior que ya no se ejecutan al cargar el módulo.
+
 - **Verificación de los conteos por intervalo.** La prueba HTTP comparó los totales por estado en ambos órdenes, verificó que un enlace por estado conserva las fechas y contrastó el recuento con un filtro adicional de circunscripción. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Conteos por estado en intervalos de asistencia.** Base `683617e` de `main`, con el PR [#133](https://github.com/copilotadres/memoria_politica/pull/133) integrado. Si el intervalo devuelve sesiones completas, el listado suma los conteos precalculados por fecha. Con dos sesiones de `48i3-vuny` combina hasta ocho conteos en vez de volver a contar 360 filas. Cuando hay filtros sobre registros, calcula los conteos sobre las coincidencias. El CSV conserva la búsqueda compartida sin ejecutar el cálculo de conteos.
@@ -261,7 +265,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en asistencia.** Construir el orden reciente a partir de las fechas ya ordenadas y sus grupos locales. Así se puede evitar ordenar los 1.440 registros al cargar el módulo. Verificar que se conserva el orden original dentro de cada sesión en el listado y en el CSV.
+- **Próximo paso en asistencia.** Reutilizar los conteos precalculados por sesión para obtener el resumen global y evitar un segundo recorrido por todas las filas al cargar el módulo. Verificar por HTTP que los totales globales, por sesión y por intervalo coinciden con la publicación.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
