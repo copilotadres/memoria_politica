@@ -62,12 +62,16 @@ try {
   const fullDownloadLink = /href="([^"]+)"[^>]*>Descargar todos los registros \(CSV\)<\/a>/;
   const fullDownloadHref = attendanceDirectoryHtml.match(fullDownloadLink)?.[1];
   assert.equal(fullDownloadHref, "/asistencia/descarga");
+  const jsonDownloadLink = /href="([^"]+)"[^>]*>Descargar todos los registros \(JSON\)<\/a>/;
+  const jsonPath = attendanceDirectoryHtml.match(jsonDownloadLink)?.[1];
+  assert.equal(jsonPath, "/asistencia/datos.json");
 
   const secondAttendancePage = await request("/asistencia?page=2");
   assert.equal(secondAttendancePage.status, 200);
   const secondAttendanceHtml = (await secondAttendancePage.text()).replace(/<!--.*?-->/g, "");
   assert.match(secondAttendanceHtml, /<span aria-current="page">Página 2 de \d+<\/span>/);
   assert.equal(secondAttendanceHtml.match(fullDownloadLink)?.[1], fullDownloadHref);
+  assert.equal(secondAttendanceHtml.match(jsonDownloadLink)?.[1], jsonPath);
 
   function checkAttendanceStatusCounts(html, records) {
     const summary = html.match(/<section aria-labelledby="attendance-status-counts"[\s\S]*?<\/section>/)?.[0];
@@ -441,7 +445,6 @@ try {
   assert.equal(newestDownloadHref, "/asistencia/descarga/filtrada?sort=reciente");
   await checkCsv(newestDownloadHref, `asistencia-${sourceId}-filtrada.csv`, newestPublishedRows);
 
-  const jsonPath = "/asistencia/datos.json";
   if (records.length > 0) assert.ok(summaryHtml.includes(`href="${jsonPath}"`));
   const json = await request(jsonPath);
   assert.equal(json.status, 200);
@@ -537,6 +540,8 @@ try {
     const listedHtml = await listed.text();
     checkAttendanceStatusCounts(listedHtml, filteredRows);
     assert.ok(listedHtml.includes(`href="/asistencia/descarga/filtrada?${range.toString().replaceAll("&", "&amp;")}"`));
+    assert.match(listedHtml, /Descargar resultados filtrados \(CSV\)/);
+    assert.doesNotMatch(listedHtml, jsonDownloadLink);
     const recentRange = new URLSearchParams(range);
     recentRange.set("sort", "reciente");
     const newestRows = [...filteredRows].sort((a, b) => b.date.localeCompare(a.date));

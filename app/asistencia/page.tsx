@@ -352,13 +352,16 @@ async function AttendanceDirectory({
               : "0 registros de asistencia."}
           </p>
           {records.length > 0 && (
-            <a
-              href={download.href}
-              download
-              className="mt-3 inline-block text-sm font-semibold text-blue-700 underline underline-offset-4"
-            >
-              {download.label}
-            </a>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-blue-700">
+              <a href={download.href} download className="underline underline-offset-4">
+                {download.label}
+              </a>
+              {!firstPageQuery && (
+                <a href="/asistencia/datos.json" download className="underline underline-offset-4">
+                  Descargar todos los registros (JSON)
+                </a>
+              )}
+            </div>
           )}
           {statusCounts && statusCounts.size > 0 && (
             <section aria-labelledby="attendance-status-counts" className="mt-4 max-w-3xl rounded-xl border border-slate-200 bg-white p-4">
