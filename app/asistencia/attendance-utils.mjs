@@ -8,6 +8,17 @@ export function formatAttendanceDate(date) {
   return attendanceDateFormatter.format(new Date(date));
 }
 
+/** @param {ReadonlyArray<{date: string}>} records */
+export function attendanceDateBounds(records) {
+  let first = records[0]?.date;
+  let last = first;
+  for (const { date } of records) {
+    if (date < first) first = date;
+    if (date > last) last = date;
+  }
+  return { first, last };
+}
+
 export function isAttendanceDate(date) {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return false;
