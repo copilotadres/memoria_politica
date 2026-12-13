@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de la exportación JSON desde el listado.** La prueba HTTP siguió el enlace, comparó los 1.440 registros y comprobó la atribución, licencia y fecha de consulta. También verificó el destino en la página 2 y que un intervalo conserva el CSV filtrado. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Exportación JSON desde el listado de asistencia.** Base `b7dedc7` de `main`, con el PR [#136](https://github.com/copilotadres/memoria_politica/pull/136) integrado. El listado sin filtros enlaza el CSV y el JSON completos de la publicación local `48i3-vuny`, incluso al paginar. El JSON reutiliza `/asistencia/datos.json`, generado durante el build, con la fuente, licencia y fecha de consulta. Los resultados filtrados conservan su enlace CSV.
+
 - **Verificación del resumen global.** La prueba HTTP comparó contra los archivos publicados los conteos del listado general en ambos órdenes, los de una sesión y los de un intervalo. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Resumen global de asistencia a partir de las sesiones.** Base `2fae759` de `main`, con el PR [#135](https://github.com/copilotadres/memoria_politica/pull/135) integrado. El módulo reutiliza la suma por sesión que ya usaban los intervalos para obtener el total global. En la publicación `48i3-vuny`, la suma combina 16 conteos de sesión y estado en lugar de hacer un segundo recorrido de los 1.440 registros. Ambos órdenes comparten el resumen.
@@ -269,7 +273,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en asistencia.** Ofrecer junto al CSV completo del listado sin filtros el enlace a la exportación JSON ya generada durante el build. Verificar por HTTP que abre la publicación completa con su atribución y que el listado filtrado conserva una etiqueta de descarga acorde a sus coincidencias.
+- **Próximo paso en `/estado`.** Añadir al total de asistencia las fechas primera y última de la publicación local para hacer visible el alcance temporal. Verificar por HTTP las fechas contra los registros y confirmar que la página sigue siendo estática.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
