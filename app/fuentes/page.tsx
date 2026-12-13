@@ -8,7 +8,7 @@ import divipoleSource from "@/data/manifests/mv2e-prx5.json";
 import senatorsSource from "@/data/manifests/sjwx-dr6n.json";
 import { publishedAttendance } from "@/data/published-attendance.mjs";
 import { publishedProfiles } from "@/data/published-profiles.mjs";
-import { formatAttendanceDate } from "@/app/asistencia/attendance-utils.mjs";
+import { attendanceDateBounds, formatAttendanceDate } from "@/app/asistencia/attendance-utils.mjs";
 import { createSourceSearch } from "./source-search.mjs";
 
 const { searchSources, sourceCount } = createSourceSearch({
@@ -18,9 +18,7 @@ const { searchSources, sourceCount } = createSourceSearch({
   senadores: senatorsSource,
 });
 
-const attendanceDates = [...new Set(publishedAttendance.records.map(({ date }) => date))].sort();
-const firstAttendanceDate = attendanceDates[0];
-const lastAttendanceDate = attendanceDates.at(-1);
+const { first: firstAttendanceDate, last: lastAttendanceDate } = attendanceDateBounds(publishedAttendance.records);
 const attendanceCheckedDate = publishedAttendance.checkedAt.slice(0, 10);
 
 export const metadata: Metadata = {

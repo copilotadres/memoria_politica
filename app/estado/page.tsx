@@ -1,6 +1,7 @@
 import { canonicalMetadata } from "@/app/production-origin";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { attendanceDateBounds, formatAttendanceDate } from "@/app/asistencia/attendance-utils.mjs";
 import divipoleSource from "@/data/manifests/mv2e-prx5.json";
 import senatorsSource from "@/data/manifests/sjwx-dr6n.json";
 import { publishedAttendance } from "@/data/published-attendance.mjs";
@@ -9,6 +10,7 @@ import { publishedProfiles } from "@/data/published-profiles.mjs";
 const formatCount = new Intl.NumberFormat("es-CO");
 const attendanceCount = formatCount.format(publishedAttendance.records.length);
 const profileCount = formatCount.format(publishedProfiles.records.length);
+const { first: firstAttendanceDate, last: lastAttendanceDate } = attendanceDateBounds(publishedAttendance.records);
 
 export const metadata: Metadata = {
   ...canonicalMetadata("/estado"),
@@ -65,6 +67,16 @@ export default function StatusPage() {
                 {attendanceCount} registros de asistencia a sesiones plenarias
               </Link>{" "}
               con búsqueda, filtros y detalle por representante y fecha.
+              {firstAttendanceDate && lastAttendanceDate && (
+                <>
+                  {" "}Sesiones del{" "}
+                  <time dateTime={firstAttendanceDate}>{formatAttendanceDate(firstAttendanceDate)}</time>
+                  {firstAttendanceDate !== lastAttendanceDate && (
+                    <> al <time dateTime={lastAttendanceDate}>{formatAttendanceDate(lastAttendanceDate)}</time></>
+                  )}
+                  .
+                </>
+              )}
             </li>
             <li>
               <Link href="/perfiles" prefetch={false} className="font-semibold text-blue-700 underline underline-offset-4">

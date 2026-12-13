@@ -6,6 +6,10 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Verificación de la cobertura temporal.** La prueba HTTP comprobó que los elementos `time` de `/estado` coinciden con las sesiones del 20 de julio y el 25 de agosto de 2026. El build confirmó que la ruta sigue siendo estática. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
+
+- **Cobertura temporal de asistencia en `/estado`.** Base `395422a` de `main`, con el PR [#137](https://github.com/copilotadres/memoria_politica/pull/137) integrado. El resumen muestra la primera y la última fecha de sesión de la publicación local `48i3-vuny`. `/estado` y `/fuentes` comparten el cálculo de los límites en un solo recorrido por página, sin ordenar fechas ni consultar Neon.
+
 - **Verificación de la exportación JSON desde el listado.** La prueba HTTP siguió el enlace, comparó los 1.440 registros y comprobó la atribución, licencia y fecha de consulta. También verificó el destino en la página 2 y que un intervalo conserva el CSV filtrado. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Exportación JSON desde el listado de asistencia.** Base `b7dedc7` de `main`, con el PR [#136](https://github.com/copilotadres/memoria_politica/pull/136) integrado. El listado sin filtros enlaza el CSV y el JSON completos de la publicación local `48i3-vuny`, incluso al paginar. El JSON reutiliza `/asistencia/datos.json`, generado durante el build, con la fuente, licencia y fecha de consulta. Los resultados filtrados conservan su enlace CSV.
@@ -273,7 +277,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/estado`.** Añadir al total de asistencia las fechas primera y última de la publicación local para hacer visible el alcance temporal. Verificar por HTTP las fechas contra los registros y confirmar que la página sigue siendo estática.
+- **Próximo paso en `/estado`.** Mostrar la fecha de consulta de la fuente junto a cada publicación disponible. Derivarla de `checkedAt` de los archivos locales y verificar por HTTP que se distingue de las fechas de sesión.
 - **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.

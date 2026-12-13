@@ -99,6 +99,12 @@ try {
     /<section aria-labelledby="available-title"[\s\S]*?<\/section>/,
   )?.[0];
   assert.ok(availableSources);
+  const publishedDates = [...new Set(publishedAttendance.records.map(({ date }) => date))].sort();
+  const expectedBounds = [...new Set([publishedDates[0], publishedDates.at(-1)])].filter(Boolean);
+  assert.deepEqual(
+    [...availableSources.matchAll(/<time dateTime="([^"]+)"/g)].map(([, date]) => date),
+    expectedBounds,
+  );
   const formatCount = new Intl.NumberFormat("es-CO");
   for (const [path, count, label] of [
     ["/asistencia", publishedAttendance.records.length, "registros de asistencia a sesiones plenarias"],
