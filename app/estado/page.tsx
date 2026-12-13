@@ -11,6 +11,8 @@ const formatCount = new Intl.NumberFormat("es-CO");
 const attendanceCount = formatCount.format(publishedAttendance.records.length);
 const profileCount = formatCount.format(publishedProfiles.records.length);
 const { first: firstAttendanceDate, last: lastAttendanceDate } = attendanceDateBounds(publishedAttendance.records);
+const attendanceCheckedDate = publishedAttendance.checkedAt.slice(0, 10);
+const profilesCheckedDate = publishedProfiles.checkedAt.slice(0, 10);
 
 export const metadata: Metadata = {
   ...canonicalMetadata("/estado"),
@@ -77,6 +79,8 @@ export default function StatusPage() {
                   .
                 </>
               )}
+              {" "}Fuente consultada el{" "}
+              <time dateTime={attendanceCheckedDate}>{formatAttendanceDate(attendanceCheckedDate)}</time>.
             </li>
             <li>
               <Link href="/perfiles" prefetch={false} className="font-semibold text-blue-700 underline underline-offset-4">
@@ -84,6 +88,8 @@ export default function StatusPage() {
               </Link>{" "}
               de Representantes a la Cámara con atribución, licencia y límites de la
               adaptación visibles.
+              {" "}Fuente consultada el{" "}
+              <time dateTime={profilesCheckedDate}>{formatAttendanceDate(profilesCheckedDate)}</time>.
             </li>
             <li>Navegación accesible y página 404 personalizada.</li>
           </ul>
