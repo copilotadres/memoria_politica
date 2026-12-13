@@ -101,9 +101,14 @@ try {
   assert.ok(availableSources);
   const publishedDates = [...new Set(publishedAttendance.records.map(({ date }) => date))].sort();
   const expectedBounds = [...new Set([publishedDates[0], publishedDates.at(-1)])].filter(Boolean);
+  const checkedDates = [publishedAttendance.checkedAt, publishedProfiles.checkedAt].map((value) => value.slice(0, 10));
   assert.deepEqual(
     [...availableSources.matchAll(/<time dateTime="([^"]+)"/g)].map(([, date]) => date),
-    expectedBounds,
+    [...expectedBounds, ...checkedDates],
+  );
+  assert.deepEqual(
+    [...availableSources.matchAll(/Fuente consultada el\s+<time dateTime="([^"]+)"/g)].map(([, date]) => date),
+    checkedDates,
   );
   const formatCount = new Intl.NumberFormat("es-CO");
   for (const [path, count, label] of [
