@@ -99,11 +99,7 @@ function countStatuses(records: readonly (typeof searchableAttendance)[number][]
   return counts;
 }
 
-const allStatusCounts = countStatuses(searchableAttendance);
-const publishedStatusCounts = new Map([
-  [searchableAttendance, allStatusCounts],
-  [newestAttendance, allStatusCounts],
-]);
+const publishedStatusCounts = new Map<typeof searchableAttendance, ReadonlyMap<string, number>>();
 const statusCountsByDate = new Map<string, ReadonlyMap<string, number>>();
 for (const [date, records] of attendanceByDate) {
   const counts = countStatuses(records);
@@ -111,19 +107,27 @@ for (const [date, records] of attendanceByDate) {
   statusCountsByDate.set(date, counts);
 }
 
-export function attendanceStatusCounts(
-  records: typeof searchableAttendance,
-  completeSessionDates?: readonly string[],
-): ReadonlyMap<string, number> {
-  if (!completeSessionDates) return publishedStatusCounts.get(records) ?? countStatuses(records);
-
+function sumSessionStatusCounts(dates: Iterable<string>) {
   const counts = new Map<string, number>();
-  for (const date of completeSessionDates) {
+  for (const date of dates) {
     for (const [status, count] of statusCountsByDate.get(date) ?? []) {
       counts.set(status, (counts.get(status) ?? 0) + count);
     }
   }
   return counts;
+}
+
+const allStatusCounts = sumSessionStatusCounts(publishedDates);
+publishedStatusCounts.set(searchableAttendance, allStatusCounts);
+publishedStatusCounts.set(newestAttendance, allStatusCounts);
+
+export function attendanceStatusCounts(
+  records: typeof searchableAttendance,
+  completeSessionDates?: readonly string[],
+): ReadonlyMap<string, number> {
+  return completeSessionDates
+    ? sumSessionStatusCounts(completeSessionDates)
+    : publishedStatusCounts.get(records) ?? countStatuses(records);
 }
 
 export function searchAttendance(params: AttendanceSearchParams) {
