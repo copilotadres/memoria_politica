@@ -63,9 +63,7 @@ export const dateOptions = newestDates.map((value) => ({
   label: formatAttendanceDate(value),
 }));
 
-const newestAttendance = [...searchableAttendance].sort((a, b) =>
-  b.record.date.localeCompare(a.record.date),
-);
+const newestAttendance = newestDates.flatMap((date) => attendanceByDate.get(date) ?? []);
 
 const publicationDates = [...publishedDates];
 const publicationIsChronological = searchableAttendance.every(({ record }, index) =>

@@ -81,7 +81,8 @@ try {
   checkAttendanceStatusCounts(attendanceDirectoryHtml, publishedAttendance.records);
   const newestAttendance = await request("/asistencia?sort=reciente");
   assert.equal(newestAttendance.status, 200);
-  checkAttendanceStatusCounts(await newestAttendance.text(), publishedAttendance.records);
+  const newestAttendanceHtml = await newestAttendance.text();
+  checkAttendanceStatusCounts(newestAttendanceHtml, publishedAttendance.records);
 
   const sourceMatch = await request("/fuentes?q=48i3-vuny");
   assert.equal(sourceMatch.status, 200);
@@ -428,6 +429,17 @@ try {
 
   const { sourceId, records } = publishedAttendance;
   await checkCsv(fullDownloadHref, `asistencia-${sourceId}.csv`, records);
+  const newestPublishedRows = [...records].sort((a, b) => b.date.localeCompare(a.date));
+  const newestDetailPaths = [...newestAttendanceHtml.matchAll(/href="(\/asistencia\/[^/?"]+\/\d{4}-\d{2}-\d{2})\?/g)]
+    .map(([, path]) => path);
+  assert.deepEqual(newestDetailPaths, newestPublishedRows.slice(0, 20).map(({ representative, date }) =>
+    `/asistencia/${slugifyRepresentative(representative)}/${date}`,
+  ));
+  const newestDownloadHref = newestAttendanceHtml.match(
+    /href="([^"]+)"[^>]*>Descargar resultados filtrados \(CSV\)<\/a>/,
+  )?.[1];
+  assert.equal(newestDownloadHref, "/asistencia/descarga/filtrada?sort=reciente");
+  await checkCsv(newestDownloadHref, `asistencia-${sourceId}-filtrada.csv`, newestPublishedRows);
 
   const jsonPath = "/asistencia/datos.json";
   if (records.length > 0) assert.ok(summaryHtml.includes(`href="${jsonPath}"`));
