@@ -503,6 +503,7 @@ try {
     const detailHtml = await detail.text();
     assert.match(detailHtml, /<title>Asistencia de .+ · \d{4}-\d{2}-\d{2} \| Memoria Política<\/title>/);
     assert.ok(detailHtml.includes("Volver a los resultados"));
+    assert.ok(detailHtml.includes('href="/metodo#asistencia"'));
     const related = records.filter((record) =>
       record.representative === representative &&
       record.department === records[0].department &&

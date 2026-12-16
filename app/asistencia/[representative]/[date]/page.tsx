@@ -107,6 +107,12 @@ async function AttendanceDetail({ params, searchParams }: AttendanceDetailProps)
         >
           Ver registros de esta fecha
         </Link>
+        <Link
+          className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4"
+          href="/metodo#asistencia"
+        >
+          Cómo leer la asistencia
+        </Link>
       </nav>
       <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-slate-600">

@@ -36,6 +36,11 @@ test("data pages link to their methodology sections and those anchors exist", as
     assert.match(method, new RegExp(`<section id="${anchor}"`));
   }
   assert.match(await readFile("app/consulta/page.tsx", "utf8"), /href="\/metodo"/);
+  assert.match(await readFile("app/consulta/[id]/page.tsx", "utf8"), /href="\/metodo"/);
+  assert.match(
+    await readFile("app/asistencia/[representative]/[date]/page.tsx", "utf8"),
+    /href="\/metodo#asistencia"/,
+  );
 });
 
 test("the environment example contains no secret variables", async () => {
