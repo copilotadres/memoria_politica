@@ -176,6 +176,12 @@ export default function ProfilesPage({
         >
           Revisar fuentes
         </Link>
+        <Link
+          className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4"
+          href="/metodo#perfiles"
+        >
+          Cómo leer los perfiles
+        </Link>
       </nav>
     </main>
   );

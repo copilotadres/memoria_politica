@@ -103,6 +103,12 @@ export default function AttendancePage({
         >
           Consultar registros
         </Link>
+        <Link
+          className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4"
+          href="/metodo#asistencia"
+        >
+          Cómo leer la asistencia
+        </Link>
       </nav>
     </main>
   );

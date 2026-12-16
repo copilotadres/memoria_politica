@@ -106,7 +106,7 @@ export default function MethodologyPage() {
         </section>
       </div>
 
-      <section aria-labelledby="profile-method-title" className="mt-10 max-w-3xl rounded-xl border border-slate-200 bg-slate-50 p-5">
+      <section id="perfiles" aria-labelledby="profile-method-title" className="mt-10 scroll-mt-6 max-w-3xl rounded-xl border border-slate-200 bg-slate-50 p-5">
         <h2 id="profile-method-title" className="text-xl font-semibold text-slate-950">
           Cómo leer los perfiles de representantes
         </h2>
@@ -129,7 +129,7 @@ export default function MethodologyPage() {
         </div>
       </section>
 
-      <section aria-labelledby="attendance-method-title" className="mt-10 max-w-3xl rounded-xl border border-slate-200 bg-slate-50 p-5">
+      <section id="asistencia" aria-labelledby="attendance-method-title" className="mt-10 scroll-mt-6 max-w-3xl rounded-xl border border-slate-200 bg-slate-50 p-5">
         <h2 id="attendance-method-title" className="text-xl font-semibold text-slate-950">
           Cómo leer los registros de asistencia
         </h2>

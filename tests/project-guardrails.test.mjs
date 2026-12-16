@@ -25,6 +25,19 @@ test("profiles and general record search cross-link their separate datasets", as
   assert.match(records, /href="\/asistencia"/);
 });
 
+test("data pages link to their methodology sections and those anchors exist", async () => {
+  const method = await readFile("app/metodo/page.tsx", "utf8");
+  const links = {
+    "app/perfiles/page.tsx": "perfiles",
+    "app/asistencia/page.tsx": "asistencia",
+  };
+  for (const [file, anchor] of Object.entries(links)) {
+    assert.match(await readFile(file, "utf8"), new RegExp(`href="/metodo#${anchor}"`));
+    assert.match(method, new RegExp(`<section id="${anchor}"`));
+  }
+  assert.match(await readFile("app/consulta/page.tsx", "utf8"), /href="\/metodo"/);
+});
+
 test("the environment example contains no secret variables", async () => {
   const example = await readFile(".env.example", "utf8");
   assert.match(example, /Las páginas estáticas y el build no requieren esta variable/);

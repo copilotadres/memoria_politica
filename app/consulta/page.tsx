@@ -129,6 +129,12 @@ export default function RecordsPage({
         </Link>
         <Link
           className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:text-blue-900"
+          href="/metodo"
+        >
+          Leer la metodología
+        </Link>
+        <Link
+          className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:text-blue-900"
           href="/estado"
         >
           Consultar el estado del proyecto

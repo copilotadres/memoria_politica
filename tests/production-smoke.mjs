@@ -59,6 +59,13 @@ try {
   const attendanceDirectoryHtml = await attendanceDirectory.text();
   assert.ok(attendanceDirectoryHtml.includes('href="/perfiles"'));
   assert.ok(attendanceDirectoryHtml.includes('href="/fuentes?q=48i3-vuny"'));
+  assert.ok(attendanceDirectoryHtml.includes('href="/metodo#asistencia"'));
+  const methodHtml = await (await request("/metodo")).text();
+  for (const anchor of ["perfiles", "asistencia"]) {
+    assert.ok(methodHtml.includes(`id="${anchor}"`), `Falta el ancla #${anchor} en /metodo`);
+  }
+  assert.ok((await (await request("/perfiles")).text()).includes('href="/metodo#perfiles"'));
+  assert.ok((await (await request("/consulta")).text()).includes('href="/metodo"'));
   const fullDownloadLink = /href="([^"]+)"[^>]*>Descargar todos los registros \(CSV\)<\/a>/;
   const fullDownloadHref = attendanceDirectoryHtml.match(fullDownloadLink)?.[1];
   assert.equal(fullDownloadHref, "/asistencia/descarga");
