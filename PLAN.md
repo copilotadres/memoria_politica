@@ -106,6 +106,7 @@ Las fuentes, licencias individuales de conjuntos, enlaces, fechas de consulta y 
 - Proveer una página 404 accesible que recupere navegación hacia inicio, fuentes y metodología.
 - Mantener una página pública de estado que distinga estructura disponible, integración pendiente y preparación de despliegue.
 - Mantener navegación pública compartida en el pie de página hacia inicio, fuentes, metodología y estado.
+- En `/estado`, enlazar cada fecha de consulta con la ficha interna de la fuente usando el identificador de su manifiesto local, y comprobar que el enlace abre la ficha correspondiente. (Implementado; el enlace no consulta servicios externos.)
 
 ### Fase 5: Preparación de despliegue
 
@@ -176,6 +177,7 @@ Las fuentes, licencias individuales de conjuntos, enlaces, fechas de consulta y 
 - Inspección inicial: completa.
 - Investigación de fuentes: candidato oficial/licencia identificado; calidad, privacidad e integración: pendientes.
 - Interfaz pública `/consulta`: implementada con filtros locales de texto, tipo y fechas, validación de parámetros, paginación acotada y procedencia visible; los tipos disponibles se derivan de publicaciones aprobadas y no muestra registros hasta contar con ellas.
+- Las fechas de consulta de asistencia y perfiles en `/estado` enlazan a sus fichas internas por identificador local; el smoke HTTP de producción comprueba ambos destinos. Esto mejora la trazabilidad visible sin cambiar las publicaciones ni aprobar conjuntos pendientes.
 - Validación de la interfaz y paginación: `npm test` (38/38), lint, typecheck, build y `git diff --check` aprobados.
 - Esqueleto: completo.
 - Variables de entorno: la web estática no requiere variables; la herramienta local opcional de Gemini requiere `GEMINI_API_KEY` y la confirmación `GEMINI_BILLING_MODE=free`.

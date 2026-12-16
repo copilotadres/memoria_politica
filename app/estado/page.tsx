@@ -2,7 +2,9 @@ import { canonicalMetadata } from "@/app/production-origin";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { attendanceDateBounds, formatAttendanceDate } from "@/app/asistencia/attendance-utils.mjs";
+import attendanceSource from "@/data/manifests/48i3-vuny.json";
 import divipoleSource from "@/data/manifests/mv2e-prx5.json";
+import representativesSource from "@/data/manifests/5pt5-nxdp.json";
 import senatorsSource from "@/data/manifests/sjwx-dr6n.json";
 import { publishedAttendance } from "@/data/published-attendance.mjs";
 import { publishedProfiles } from "@/data/published-profiles.mjs";
@@ -80,7 +82,14 @@ export default function StatusPage() {
                 </>
               )}
               {" "}Fuente consultada el{" "}
-              <time dateTime={attendanceCheckedDate}>{formatAttendanceDate(attendanceCheckedDate)}</time>.
+              <Link
+                href={{ pathname: "/fuentes", query: { q: attendanceSource.id } }}
+                prefetch={false}
+                className="font-semibold text-blue-700 underline underline-offset-4"
+              >
+                <time dateTime={attendanceCheckedDate}>{formatAttendanceDate(attendanceCheckedDate)}</time>
+                <span className="sr-only"> (ver ficha de la fuente de asistencia)</span>
+              </Link>.
             </li>
             <li>
               <Link href="/perfiles" prefetch={false} className="font-semibold text-blue-700 underline underline-offset-4">
@@ -89,7 +98,14 @@ export default function StatusPage() {
               de Representantes a la Cámara con atribución, licencia y límites de la
               adaptación visibles.
               {" "}Fuente consultada el{" "}
-              <time dateTime={profilesCheckedDate}>{formatAttendanceDate(profilesCheckedDate)}</time>.
+              <Link
+                href={{ pathname: "/fuentes", query: { q: representativesSource.id } }}
+                prefetch={false}
+                className="font-semibold text-blue-700 underline underline-offset-4"
+              >
+                <time dateTime={profilesCheckedDate}>{formatAttendanceDate(profilesCheckedDate)}</time>
+                <span className="sr-only"> (ver ficha de la fuente de perfiles)</span>
+              </Link>.
             </li>
             <li>Navegación accesible y página 404 personalizada.</li>
           </ul>

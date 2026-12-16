@@ -12,6 +12,8 @@ La ruta `/perfiles` publica 181 perfiles minimizados de representantes a la Cám
 
 Consulta `PLAN.md` para objetivos y fases, `PROGRESS.md` para avance y `docs/DATA_SOURCES.md` para fuentes.
 
+En `/estado`, las fechas de consulta de asistencia y perfiles enlazan a sus fichas internas de procedencia usando los identificadores de sus manifiestos locales; la página no consulta fuentes externas.
+
 La página `/fuentes` enlaza fuentes primarias y documenta sus condiciones. Se identificó un conjunto de puestos de votación de 2023 con licencia CC BY-SA 4.0, pero no se importaron sus filas: hay coordenadas fuera de rango y falta revisar la privacidad antes de crear mapas. La web no llama a modelos de IA. Hay una herramienta local, manual y opcional para preparar borradores con Gemini a partir de evidencia revisada.
 Los candidatos de datos también pueden registrar su procedencia en `data/manifests/`. El manifiesto de `mv2e-prx5` muestra por qué sigue bloqueada la importación y puede validarse con `npm run data:validate -- --input data/manifests/mv2e-prx5.json`. El validador no descarga ni importa filas.
 

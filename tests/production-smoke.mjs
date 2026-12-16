@@ -107,9 +107,22 @@ try {
     [...expectedBounds, ...checkedDates],
   );
   assert.deepEqual(
-    [...availableSources.matchAll(/Fuente consultada el\s+<time dateTime="([^"]+)"/g)].map(([, date]) => date),
+    [...availableSources.matchAll(/Fuente consultada el\s+<a\b[^>]*>\s*<time dateTime="([^"]+)"/g)].map(([, date]) => date),
     checkedDates,
   );
+  for (const [sourceId, checkedDate, cardId] of [
+    [publishedAttendance.sourceId, checkedDates[0], "asistencia-title"],
+    [publishedProfiles.sourceId, checkedDates[1], "representantes-title"],
+  ]) {
+    const sourceHref = `/fuentes?q=${sourceId}`;
+    assert.match(
+      availableSources,
+      new RegExp(`<a href="${sourceHref}"[^>]*>\\s*<time dateTime="${checkedDate}">`),
+    );
+    const sourceResponse = await request(sourceHref);
+    assert.equal(sourceResponse.status, 200);
+    assert.match(await sourceResponse.text(), new RegExp(`id="${cardId}"`));
+  }
   const formatCount = new Intl.NumberFormat("es-CO");
   for (const [path, count, label] of [
     ["/asistencia", publishedAttendance.records.length, "registros de asistencia a sesiones plenarias"],

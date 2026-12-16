@@ -6,6 +6,8 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Trazabilidad desde las fechas de consulta en `/estado` (2026-12-16).** Cada fecha de consulta de asistencia y perfiles enlaza a su ficha interna en `/fuentes`, identificada mediante el manifiesto local de la publicación; el nombre accesible explica el destino. Se añadió una comprobación HTTP para seguir ambos enlaces y encontrar las fichas correctas, pero no se pudo ejecutar localmente. Pasó la prueba focalizada `node --test tests/project-guardrails.test.mjs` (25/25), `node --check tests/production-smoke.mjs` y `git diff --check`. La suite `npm test` terminó 107/108; la prueba de Neon no pudo cargar `@neondatabase/serverless`. Lint, typecheck y build tampoco pudieron iniciar porque faltan `eslint`, `tsc` y `next`. `npm ci --offline --ignore-scripts` no pudo restaurar dependencias: el caché local no contiene `zod-validation-error@4.0.2`. No se hicieron llamadas de red. La validación del build y del smoke HTTP de esta mejora queda pendiente para que la ejecute otra sesión en un entorno con dependencias instaladas. No cambian los registros publicados, sus fechas ni el estado de revisión de Divipole, senadores o la consulta general.
+
 - **Verificación de las fechas de consulta.** La prueba HTTP distinguió el período de sesiones de las fechas de consulta del 2 de diciembre de 2026 para asistencia y del 7 de diciembre de 2026 para perfiles. El build confirmó que `/estado` sigue siendo estática. Pasaron `npm test` (117/117), lint, build, typecheck, `npm run test:production` y `git diff --check`. El build y la prueba HTTP usaron `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`.
 
 - **Fechas de consulta en `/estado`.** Base `4e19b64` de `main`, con el PR [#138](https://github.com/copilotadres/memoria_politica/pull/138) integrado. El resumen de publicaciones muestra cuándo se consultaron las fuentes de asistencia (`48i3-vuny`) y perfiles (`5pt5-nxdp`). Lee `checkedAt` de los archivos locales, etiqueta cada fecha y la distingue del período de sesiones. Se calcula durante el build sin consultas externas.
@@ -281,8 +283,9 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso en `/estado`.** Enlazar cada fecha de consulta con la ficha interna de su fuente usando el identificador de la publicación local. La prueba HTTP debe seguir los enlaces y comprobar que abren las fichas de asistencia y perfiles con su atribución.
-- **Pendiente de Neon.** Confirmar la base de destino antes de aplicar la migración `0002`. Ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50. Medir dos GET consecutivos en una vista previa conectada y accesible, con estado HTTP, `x-vercel-cache` y tiempo de respuesta.
+- **Próximo paso de producto sin decisiones externas.** Revisar navegación y comprensión de la ficha de metodología en las rutas públicas, y añadir una prueba focalizada de cualquier cambio acordado. Mantener el trabajo en metadatos y datos ya publicados; no requiere servicios externos ni datos nuevos.
+- **Bloqueado por decisión/revisión humana: Neon.** Confirmar la base de destino y la autorización del responsable antes de aplicar la migración `0002` o habilitar la API conectada. Después, ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50; medir dos GET en una vista previa conectada y accesible.
+- **Bloqueado por revisión humana: fuentes y datos.** No importar Divipole ni el directorio de senadores ni poblar `/consulta` hasta aprobar procedencia, derechos, calidad y privacidad aplicables. Conservar los pendientes de revisar la reutilización del archivo electoral, las direcciones/coordenadas y el esquema/versionado del snapshot; ninguna validación técnica sustituye esa revisión.
 
 - Aclarar permisos de reutilización del archivo electoral concreto de Registraduría o seleccionar otro conjunto con licencia verificada.
 - Verificar la conexión real a Neon PostgreSQL mediante `DATABASE_URL` si se habilita la API opcional.

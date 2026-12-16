@@ -161,6 +161,12 @@ test("the public status page explains deployment and pending MVP work", async ()
   assert.match(status, /id="contenido-principal"/);
   assert.match(status, /Sitio público y API opcional/);
   assert.match(status, /href="\/asistencia"/);
+  assert.match(status, /attendanceSource\.id/);
+  assert.match(status, /representativesSource\.id/);
+  assert.match(status, /pathname: "\/fuentes", query: \{ q: attendanceSource\.id \}/);
+  assert.match(status, /pathname: "\/fuentes", query: \{ q: representativesSource\.id \}/);
+  assert.match(status, /ver ficha de la fuente de asistencia/);
+  assert.match(status, /ver ficha de la fuente de perfiles/);
   assert.match(status, /siguen en revisión/);
   assert.match(status, /API[\s\S]*requiere una conexión a Neon/);
   assert.doesNotMatch(status, /DATABASE_URL\s*=/);
