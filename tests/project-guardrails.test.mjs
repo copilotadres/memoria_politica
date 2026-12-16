@@ -43,6 +43,23 @@ test("data pages link to their methodology sections and those anchors exist", as
   );
 });
 
+test("public pages have a single h1 and no skipped heading levels", async () => {
+  const pages = [
+    "app/page.tsx", "app/asistencia/page.tsx", "app/asistencia/sesiones/page.tsx",
+    "app/asistencia/[representative]/[date]/page.tsx", "app/consulta/page.tsx",
+    "app/consulta/[id]/page.tsx", "app/estado/page.tsx", "app/fuentes/page.tsx",
+    "app/metodo/page.tsx", "app/perfiles/page.tsx", "app/not-found.tsx",
+    "app/asistencia/not-found.tsx",
+  ];
+  for (const file of pages) {
+    const levels = [...(await readFile(file, "utf8")).matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    assert.equal(levels.filter((level) => level === 1).length, 1, `${file}: debe tener un solo h1`);
+    assert.equal(levels[0], 1, `${file}: el primer encabezado debe ser h1`);
+    levels.slice(1).forEach((level, i) =>
+      assert.ok(level <= levels[i] + 1, `${file}: salto de encabezado h${levels[i]} a h${level}`));
+  }
+});
+
 test("the environment example contains no secret variables", async () => {
   const example = await readFile(".env.example", "utf8");
   assert.match(example, /Las páginas estáticas y el build no requieren esta variable/);
