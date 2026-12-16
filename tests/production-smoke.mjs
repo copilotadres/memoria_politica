@@ -124,7 +124,7 @@ try {
     const sourceHref = `/fuentes?q=${sourceId}`;
     assert.match(
       availableSources,
-      new RegExp(`<a href="${sourceHref}"[^>]*>\\s*<time dateTime="${checkedDate}">`),
+      new RegExp(`<a [^>]*href="${sourceHref.replace("?", "\\?")}"[^>]*>\\s*<time dateTime="${checkedDate}">`),
     );
     const sourceResponse = await request(sourceHref);
     assert.equal(sourceResponse.status, 200);
