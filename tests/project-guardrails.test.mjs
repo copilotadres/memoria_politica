@@ -60,6 +60,45 @@ test("public pages have a single h1 and no skipped heading levels", async () => 
   }
 });
 
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("focus outline and muted text keep WCAG contrast on the light backgrounds", async () => {
+  const css = await readFile("app/globals.css", "utf8");
+  const rule = (selector) =>
+    css.match(new RegExp(`${selector.replace(/[.:]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+  const color = (selector, prop) =>
+    rule(selector).match(new RegExp(`${prop}:\\s*(?:\\d+px solid )?(#[0-9a-fA-F]{6})`))?.[1];
+  const backgrounds = ["#f5f4ef", "#fffefa"];
+
+  const outline = color(":focus-visible", "outline");
+  assert.ok(outline, "no se encontró el contorno de foco");
+  for (const background of backgrounds) {
+    assert.ok(contrast(outline, background) >= 3, `foco ${outline} sobre ${background}`);
+  }
+  for (const selector of [
+    ".site-brand__caption", ".site-footer__identity p", ".section-heading__aside",
+    ".audience-card__index", ".audience-card p", ".tool-card__eyebrow",
+    ".tool-card__description", ".home-method",
+  ]) {
+    const text = color(selector, "color");
+    assert.ok(text, `sin color en ${selector}`);
+    for (const background of backgrounds) {
+      assert.ok(contrast(text, background) >= 4.5, `${selector} ${text} sobre ${background}`);
+    }
+  }
+});
+
 test("the environment example contains no secret variables", async () => {
   const example = await readFile(".env.example", "utf8");
   assert.match(example, /Las páginas estáticas y el build no requieren esta variable/);
