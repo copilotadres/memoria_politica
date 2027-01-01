@@ -3,6 +3,14 @@ import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
+const publicPages = [
+  "app/page.tsx", "app/asistencia/page.tsx", "app/asistencia/sesiones/page.tsx",
+  "app/asistencia/[representative]/[date]/page.tsx", "app/consulta/page.tsx",
+  "app/consulta/[id]/page.tsx", "app/estado/page.tsx", "app/fuentes/page.tsx",
+  "app/metodo/page.tsx", "app/perfiles/page.tsx", "app/not-found.tsx",
+  "app/asistencia/not-found.tsx",
+];
+
 test("environment files are ignored except the example", async () => {
   const gitignore = await readFile(".gitignore", "utf8");
   assert.match(gitignore, /^\.env$/m);
@@ -44,14 +52,7 @@ test("data pages link to their methodology sections and those anchors exist", as
 });
 
 test("public pages have a single h1 and no skipped heading levels", async () => {
-  const pages = [
-    "app/page.tsx", "app/asistencia/page.tsx", "app/asistencia/sesiones/page.tsx",
-    "app/asistencia/[representative]/[date]/page.tsx", "app/consulta/page.tsx",
-    "app/consulta/[id]/page.tsx", "app/estado/page.tsx", "app/fuentes/page.tsx",
-    "app/metodo/page.tsx", "app/perfiles/page.tsx", "app/not-found.tsx",
-    "app/asistencia/not-found.tsx",
-  ];
-  for (const file of pages) {
+  for (const file of publicPages) {
     const levels = [...(await readFile(file, "utf8")).matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
     assert.equal(levels.filter((level) => level === 1).length, 1, `${file}: debe tener un solo h1`);
     assert.equal(levels[0], 1, `${file}: el primer encabezado debe ser h1`);
@@ -241,13 +242,13 @@ test("the source directory exposes its locally searchable metadata without query
 
 test("pages expose an accessible skip-navigation target", async () => {
   const layout = await readFile("app/layout.tsx", "utf8");
-  const home = await readFile("app/page.tsx", "utf8");
-  const sources = await readFile("app/fuentes/page.tsx", "utf8");
-
   assert.match(layout, /href="#contenido-principal"/);
   assert.match(layout, /Saltar al contenido principal/);
-  assert.match(home, /id="contenido-principal"/);
-  assert.match(sources, /id="contenido-principal"/);
+  for (const file of publicPages) {
+    const page = await readFile(file, "utf8");
+    assert.match(page, /id="contenido-principal"/, `${file}: falta el destino del enlace de salto`);
+    assert.match(page, /tabIndex=\{-1\}/, `${file}: el destino no admite foco programático`);
+  }
   assert.doesNotMatch(layout, /GEMINI_API_KEY\s*=/);
 });
 
