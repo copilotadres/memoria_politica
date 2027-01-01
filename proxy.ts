@@ -40,6 +40,10 @@ const attendanceNotFoundPage = `<!doctype html>
 export function proxy(request: NextRequest) {
   const [, , representative, date] = request.nextUrl.pathname.split("/");
 
+  if (representative === "descarga") {
+    return;
+  }
+
   if (publishedAttendanceDetails.has(`${representative}/${date}`)) {
     return;
   }
