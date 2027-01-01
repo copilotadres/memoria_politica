@@ -643,6 +643,7 @@ try {
   const missingDetail = await request("/asistencia/registro-inexistente/2026-07-20");
   const missingDetailHtml = await missingDetail.text();
   assert.equal(missingDetail.status, 404);
+  assert.equal(missingDetail.headers.get("x-robots-tag"), "noindex");
   assert.match(missingDetailHtml, /<meta name="robots" content="noindex[^"]*"/);
   assert.match(missingDetailHtml, /<h1[^>]*>Registro de asistencia no encontrado<\/h1>/);
   assert.match(missingDetailHtml, /<nav aria-label="Opciones de asistencia"/);
