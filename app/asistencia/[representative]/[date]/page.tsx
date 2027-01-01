@@ -11,6 +11,8 @@ import {
   getAttendanceStatusLabel,
 } from "@/app/asistencia/attendance-utils.mjs";
 
+export const instant = false;
+
 type AttendanceDetailProps = {
   params: Promise<{ representative: string; date: string }>;
   searchParams: Promise<{ regreso?: string | string[] }>;
