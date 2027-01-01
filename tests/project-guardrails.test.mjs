@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 test("environment files are ignored except the example", async () => {
@@ -73,7 +73,7 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-test("focus outline and muted text keep WCAG contrast on the light backgrounds", async () => {
+test("focus indicator and muted text keep WCAG contrast on light and dark surfaces", async () => {
   const css = await readFile("app/globals.css", "utf8");
   const rule = (selector) =>
     css.match(new RegExp(`${selector.replace(/[.:]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
@@ -83,7 +83,12 @@ test("focus outline and muted text keep WCAG contrast on the light backgrounds",
 
   const outline = color(":focus-visible", "outline");
   assert.ok(outline, "no se encontró el contorno de foco");
+  const focusShadow = rule(":focus-visible").match(/box-shadow:\s*0 0 0 \d+px (#[0-9a-fA-F]{6})/)?.[1];
+  assert.ok(focusShadow, "no se encontró el halo exterior de foco");
   for (const background of backgrounds) {
+    assert.ok(contrast(focusShadow, background) >= 3, `halo de foco ${focusShadow} sobre ${background}`);
+  }
+  for (const background of ["#173a35", "#244b3e", "#243f39"]) {
     assert.ok(contrast(outline, background) >= 3, `foco ${outline} sobre ${background}`);
   }
   for (const selector of [
@@ -95,6 +100,75 @@ test("focus outline and muted text keep WCAG contrast on the light backgrounds",
     assert.ok(text, `sin color en ${selector}`);
     for (const background of backgrounds) {
       assert.ok(contrast(text, background) >= 4.5, `${selector} ${text} sobre ${background}`);
+    }
+  }
+});
+
+test("hero and proof text keep WCAG contrast on their dark panels", async () => {
+  const css = await readFile("app/globals.css", "utf8");
+  const rule = (selector) =>
+    css.match(new RegExp(`${selector.replace(/[.:]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+  const color = (selector) => {
+    const matches = [...css.matchAll(new RegExp(
+      `${selector.replace(/[.:]/g, "\\$&")}\\s*\\{([^}]*)\\}`,
+      "g",
+    ))];
+    const colors = matches.map((match) => match[1].match(/color:\s*(#[0-9a-fA-F]{6})/)?.[1])
+      .filter(Boolean);
+    return colors[colors.length - 1];
+  };
+  const heroBackgrounds = ["#173a35", "#244b3e"];
+
+  for (const selector of [
+    ".home-hero", ".eyebrow--light", ".home-hero__lede", ".hero-text-link",
+    ".home-hero__note-mark", ".home-hero__note-label", ".home-hero__note-copy",
+    ".home-hero__note-link",
+  ]) {
+    const text = color(selector);
+    assert.ok(text, `sin color en ${selector}`);
+    for (const background of heroBackgrounds) {
+      assert.ok(contrast(text, background) >= 4.5, `${selector} ${text} sobre ${background}`);
+    }
+  }
+
+  for (const selector of [
+    ".home-proof", ".home-proof__description", ".home-proof__facts dt",
+    ".home-proof__facts dd", ".home-proof__source", ".home-proof__source a",
+  ]) {
+    const text = color(selector);
+    assert.ok(text, `sin color en ${selector}`);
+    assert.ok(contrast(text, "#243f39") >= 4.5, `${selector} ${text} sobre #243f39`);
+  }
+});
+
+test("Tailwind text utilities used by public pages keep WCAG contrast on light surfaces", async () => {
+  const utilityColors = {
+    "blue-700": "#1d4ed8", "blue-800": "#1e40af", "blue-900": "#1e3a8a",
+    "blue-950": "#172554", "emerald-800": "#065f46", "amber-800": "#92400e",
+    "amber-900": "#78350f", "red-800": "#991b1b", "red-950": "#450a0a",
+    "slate-600": "#475569", "slate-700": "#334155", "slate-800": "#1e293b",
+    "slate-950": "#020617", white: "#ffffff",
+  };
+  const backgrounds = ["#f5f4ef", "#fffefa", "#f8fafc", "#f1f5f9", "#fffbeb", "#fef2f2"];
+  const sourceFiles = async (directory) => {
+    const files = [];
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) files.push(...await sourceFiles(path));
+      else if (entry.name.endsWith(".tsx")) files.push(path);
+    }
+    return files;
+  };
+  const pages = (await Promise.all((await sourceFiles("app")).map((file) => readFile(file, "utf8")))).join("\n");
+  const tokens = new Set([...pages.matchAll(/\btext-([a-z]+-\d+|white)\b/g)].map((match) => match[1]));
+
+  assert.ok(tokens.size > 0, "no se encontraron colores de texto Tailwind");
+  for (const token of tokens) {
+    const text = utilityColors[token];
+    assert.ok(text, `falta auditar el color Tailwind text-${token}`);
+    const textBackgrounds = token === "white" ? ["#1d4ed8", "#1e3a8a"] : backgrounds;
+    for (const background of textBackgrounds) {
+      assert.ok(contrast(text, background) >= 4.5, `text-${token} ${text} sobre ${background}`);
     }
   }
 });
