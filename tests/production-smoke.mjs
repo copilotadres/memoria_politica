@@ -642,9 +642,21 @@ try {
 
   const missingDetail = await request("/asistencia/registro-inexistente/2026-07-20");
   const missingDetailHtml = await missingDetail.text();
+  assert.equal(missingDetail.status, 404);
   assert.match(missingDetailHtml, /<meta name="robots" content="noindex[^"]*"/);
+  assert.match(missingDetailHtml, /<h1[^>]*>Registro de asistencia no encontrado<\/h1>/);
+  assert.match(missingDetailHtml, /<nav aria-label="Opciones de asistencia"/);
   assert.ok(missingDetailHtml.includes("Volver al listado de asistencia"));
   assert.ok(missingDetailHtml.includes("Ver resumen de sesiones"));
+
+  const missingPage = await request("/ruta-inexistente");
+  assert.equal(missingPage.status, 404);
+  const missingPageHtml = await missingPage.text();
+  assert.match(missingPageHtml, /<h1[^>]*>Página no encontrada<\/h1>/);
+  assert.match(missingPageHtml, /<nav aria-label="Opciones de navegación"/);
+  for (const href of ['href="/"', 'href="/fuentes"', 'href="/metodo"']) {
+    assert.ok(missingPageHtml.includes(href), `Falta el enlace ${href} en la página 404`);
+  }
 
   const missing = await request("/asistencia/descarga/fecha-invalida");
   assert.equal(missing.status, 404);
