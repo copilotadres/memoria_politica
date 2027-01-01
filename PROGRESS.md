@@ -6,6 +6,8 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Completado
 
+- **Auditoría estática de contraste (2027-01-01).** La prueba cubre los textos del hero y el bloque de prueba sobre fondos oscuros, cada utilidad Tailwind `text-*` usada por páginas públicas sobre las superficies claras y el foco sobre ambos tipos de superficie. El contorno dorado anterior no alcanzaba 3:1 sobre el extremo claro del hero (`2,41:1`) ni el bloque de prueba (`2,81:1`); ahora el foco combina contorno claro y halo oscuro. Pasaron `npm test` (122/122) y `git diff --check`.
+
 - **Contraste y foco visible (2026-12-16).** El contorno de foco `#c18b26` daba ~2,98:1 sobre el fondo claro (WCAG 2.2 pide 3:1) y dos textos pequeños (`.audience-card__index` `#788781`, `.tool-card__eyebrow` `#697973`) quedaban bajo 4,5:1. Se cambiaron a `#a8741a`, `#5f6f69` y `#56665f`. Nueva prueba en `tests/project-guardrails.test.mjs` que calcula el contraste (foco ≥3:1; 8 selectores de texto atenuado ≥4,5:1) sobre `#f5f4ef` y `#fffefa`. Alcance: solo los selectores listados y fondos claros; el resto de colores y los fondos oscuros del hero/prueba no se auditaron, ni se probó con navegador o lector de pantalla. Validación ejecutada: `npm test` 120/120, lint, typecheck, build y `npm run test:production` (con `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`) OK; `git diff --check` limpio.
 
 - **Guardarraíl de encabezados (2026-12-16).** Se revisó el orden de encabezados de todas las páginas públicas: no había saltos ni h1 duplicados, así que no cambió ninguna página. Se añadió una prueba en `tests/project-guardrails.test.mjs` que exige un solo h1, primero, y sin saltos de nivel en las 12 páginas. Validación ejecutada: `npm test` 119/119, lint, typecheck, build y `npm run test:production` (con `VERCEL_PROJECT_PRODUCTION_URL=memoria.example`) OK; `git diff --check` limpio. Esta prueba es estática (lee el JSX) y no sustituye una revisión con lector de pantalla.
@@ -291,7 +293,7 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 
 ## Pendiente
 
-- **Próximo paso de producto sin decisiones externas.** Auditar el contraste del resto de colores de `app/globals.css` (hero, bloque de prueba, enlaces de las páginas con utilidades Tailwind) y revisar con navegador/lector de pantalla; ampliar la prueba de contraste a esos casos. No requiere servicios externos ni datos nuevos.
+- **Validación visual y con lector de pantalla.** Revisar la portada y el indicador de foco en navegador y lector; la auditoría estática ya cubre el contraste de los colores del hero, el bloque de prueba, utilidades Tailwind y superficies claras. No se pudo iniciar la aplicación local porque la restauración de dependencias no completó y faltan `next`, `eslint` y `tsc`.
 - **Bloqueado por decisión/revisión humana: Neon.** Confirmar la base de destino y la autorización del responsable antes de aplicar la migración `0002` o habilitar la API conectada. Después, ejecutar `npm run db:explain-attendance` antes y después y registrar `orderIndexStatus` y `usesOrderIndex` con límite 50; medir dos GET en una vista previa conectada y accesible.
 - **Bloqueado por revisión humana: fuentes y datos.** No importar Divipole ni el directorio de senadores ni poblar `/consulta` hasta aprobar procedencia, derechos, calidad y privacidad aplicables. Conservar los pendientes de revisar la reutilización del archivo electoral, las direcciones/coordenadas y el esquema/versionado del snapshot; ninguna validación técnica sustituye esa revisión.
 
@@ -303,5 +305,6 @@ La web publica 1.440 registros minimizados de asistencia y 181 perfiles de repre
 - Revisar por registro si las direcciones/coordenadas corresponden a espacios públicos o privados y documentar el fundamento para publicar campos y filas.
 - Acordar y documentar un tratamiento reproducible y autorizado para las coordenadas inválidas; el conteo agregado no identifica registros ni permite inferir correcciones.
 - Confirmar esquema y versión del snapshot obtenido por método autorizado, conservar trazabilidad y cumplir atribución y share-alike para adaptaciones antes de importar o mapear `mv2e-prx5`.
+
 - Aclarar las condiciones de datos del nivel gratuito de Gemini; no enviar texto sensible, confidencial, personal o identificable. La confirmación de nivel sin facturación es manual y no la impone el código.
 - Revisar por una persona cada borrador; no hay publicación automática ni uso de Gemini en rutas públicas.

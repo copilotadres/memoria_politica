@@ -32,8 +32,9 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid #a8741a;
-  outline-offset: 3px;
+  outline: 2px solid #fffefa;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #172a31;
 }
 
 a {
