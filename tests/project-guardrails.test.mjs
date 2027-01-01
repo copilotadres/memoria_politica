@@ -275,6 +275,16 @@ test("the custom not-found page provides accessible recovery links", async () =>
   assert.doesNotMatch(page, /GEMINI_API_KEY\s*=/);
 });
 
+test("the attendance not-found page provides accessible recovery links", async () => {
+  const page = await readFile("app/asistencia/not-found.tsx", "utf8");
+
+  assert.match(page, /id="contenido-principal"/);
+  assert.match(page, /<h1[\s\S]*Registro de asistencia no encontrado/);
+  assert.match(page, /aria-label="Opciones de asistencia"/);
+  assert.match(page, /href="\/asistencia"/);
+  assert.match(page, /href="\/asistencia\/sesiones"/);
+});
+
 test("the public status page explains deployment and pending MVP work", async () => {
   const home = await readFile("app/page.tsx", "utf8");
   const sources = await readFile("app/fuentes/page.tsx", "utf8");

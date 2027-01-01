@@ -11,12 +11,21 @@ import {
   getAttendanceStatusLabel,
 } from "@/app/asistencia/attendance-utils.mjs";
 
+export const instant = false;
+
 type AttendanceDetailProps = {
   params: Promise<{ representative: string; date: string }>;
   searchParams: Promise<{ regreso?: string | string[] }>;
 };
 
 type AttendanceRecord = (typeof publishedAttendance.records)[number];
+
+type AttendanceDetailContentProps = {
+  representative: string;
+  date: string;
+  searchParams: AttendanceDetailProps["searchParams"];
+  record: AttendanceRecord;
+};
 
 function groupAttendanceBy(field: "date" | "representative") {
   const groups = new Map<string, AttendanceRecord[]>();
@@ -57,7 +66,16 @@ export async function generateMetadata({ params }: AttendanceDetailProps): Promi
   };
 }
 
-export default function AttendanceDetailPage({ params, searchParams }: AttendanceDetailProps) {
+export default async function AttendanceDetailPage({
+  params,
+  searchParams,
+}: AttendanceDetailProps) {
+  const { representative, date } = await params;
+  const record = getDetailRecord(representative, date);
+  if (!record) {
+    notFound();
+  }
+
   return (
     <Suspense
       fallback={
@@ -66,18 +84,22 @@ export default function AttendanceDetailPage({ params, searchParams }: Attendanc
         </p>
       }
     >
-      <AttendanceDetail params={params} searchParams={searchParams} />
+      <AttendanceDetail
+        representative={representative}
+        date={date}
+        searchParams={searchParams}
+        record={record}
+      />
     </Suspense>
   );
 }
 
-async function AttendanceDetail({ params, searchParams }: AttendanceDetailProps) {
-  const { representative, date } = await params;
-  const record = getDetailRecord(representative, date);
-  if (!record) {
-    notFound();
-  }
-
+async function AttendanceDetail({
+  representative,
+  date,
+  searchParams,
+  record,
+}: AttendanceDetailContentProps) {
   const { regreso } = await searchParams;
   const returnQuery = typeof regreso === "string" && regreso.length <= 4096
     ? new URLSearchParams(regreso).toString()
