@@ -107,8 +107,6 @@ test("focus indicator and muted text keep WCAG contrast on light and dark surfac
 
 test("hero and proof text keep WCAG contrast on their dark panels", async () => {
   const css = await readFile("app/globals.css", "utf8");
-  const rule = (selector) =>
-    css.match(new RegExp(`${selector.replace(/[.:]/g, "\\$&")}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
   const color = (selector) => {
     const matches = [...css.matchAll(new RegExp(
       `${selector.replace(/[.:]/g, "\\$&")}\\s*\\{([^}]*)\\}`,
