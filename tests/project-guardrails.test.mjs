@@ -242,8 +242,15 @@ test("the source directory exposes its locally searchable metadata without query
 
 test("pages expose an accessible skip-navigation target", async () => {
   const layout = await readFile("app/layout.tsx", "utf8");
-  assert.match(layout, /href="#contenido-principal"/);
+  const skipLink = layout.match(/<a\s+href="#contenido-principal"[^>]*>/)?.[0];
+  assert.ok(skipLink, "falta el enlace de salto al contenido principal");
   assert.match(layout, /Saltar al contenido principal/);
+  assert.match(skipLink, /\bsr-only\b/);
+  assert.match(skipLink, /\bfocus:not-sr-only\b/);
+  assert.match(skipLink, /\bfocus:absolute\b/);
+  assert.match(skipLink, /\bfocus:bg-white\b/);
+  assert.match(skipLink, /\bfocus:ring-2\b/);
+  assert.match(skipLink, /\bfocus:ring-blue-700\b/);
   for (const file of publicPages) {
     const page = await readFile(file, "utf8");
     assert.match(page, /id="contenido-principal"/, `${file}: falta el destino del enlace de salto`);
